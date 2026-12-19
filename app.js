@@ -136,23 +136,17 @@ const P = {
       <div id="wy"></div>
     </section>
 
-    <section class="sec">
-      <div class="eb"><span class="hi">हमारी सेवाएँ</span> · Explore Mehndi Services</div>
-      <h2 style="margin:8px 0 12px">Looking for a Mehndi Artist in Assam?</h2>
-      <p class="lead">Explore Pooja's bridal mehndi services in Sivasagar and personalised mehndi bookings across Assam.</p>
-      <div class="grid g2" style="margin-top:22px">
-        <div class="card">
-          <h3>Bridal Mehndi in Sivasagar</h3>
-          <p>Detailed bridal designs and personalised wedding mehndi bookings in Sivasagar.</p>
-          <a class="btn o" href="/bridal-mehndi-sivasagar/">Explore Bridal Mehndi</a>
-        </div>
-        <div class="card">
-          <h3>Mehndi Artist in Assam</h3>
-          <p>Bridal, engagement, Arabic, traditional, festival, party and custom mehndi bookings across Assam.</p>
-          <a class="btn o" href="/mehndi-artist-assam/">Explore Assam Bookings</a>
-        </div>
-      </div>
-    </section>
+    <section class="sec seo-links">
+  <div class="eb">
+    <span class="hi">Explore services</span> · Sivasagar &amp; Assam
+  </div>
+  <p class="lead">
+    Explore
+    <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a>
+    and
+    <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.
+  </p>
+</section>
 
     <section class="sec">
       <div class="card ig">
