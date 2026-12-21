@@ -1,4 +1,3 @@
-
 'use strict';
 
 /* POOJA MEHNDI ARTISTRY — MAIN APPLICATION */
@@ -72,7 +71,8 @@ function tile(w, i) {
   </button>`;
 }
 
-const vine = () => `<div class="orn"><svg class="vine" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C40 2 70 42 110 18S180 2 220 22 300 38 340 12 390 16 400 20" fill="none" stroke="#B4562E" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg></div>`;
+const orn = (() => { let s = ''; for (let k = 0; k < 8; k++) s += `<ellipse cx="50" cy="15" rx="1.7" ry="6.5" transform="rotate(${k * 45} 50 15)"/>`; return `<svg class="o" viewBox="0 0 100 30" aria-hidden="true"><g fill="none" stroke="#B4562E" stroke-width="1"><circle cx="50" cy="15" r="2"/>${s}<path d="M22 15c6-9 14-5 12 1s-8 4-12-1zM78 15c-6-9-14-5-12 1s8 4 12-1z"/><circle cx="8" cy="15" r="1.4"/><circle cx="92" cy="15" r="1.4"/></g></svg>`; })();
+const vine = () => `<div class="orn"><svg class="vine" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C40 2 70 42 110 18S180 2 220 22 300 38 340 12 390 16 400 20" fill="none" stroke="#B4562E" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>${orn}</div>`;
 
 const serviceCard = (s, i) => `
   <div class="card">
@@ -137,16 +137,9 @@ const P = {
     </section>
 
     <section class="sec seo-links">
-  <div class="eb">
-    <span class="hi">Explore services</span> · Sivasagar &amp; Assam
-  </div>
-  <p class="lead">
-    Explore
-    <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a>
-    and
-    <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.
-  </p>
-</section>
+      <div class="eb">Explore services · Sivasagar &amp; Assam</div>
+      <p class="lead">Explore <a href="#services">Bridal Mehndi in Sivasagar</a> and <a href="#book">Mehndi bookings across Assam</a>.</p>
+    </section>
 
     <section class="sec">
       <div class="card ig">
@@ -174,7 +167,7 @@ const P = {
   work: () => `
     <section class="sec fade">
       <div class="eb"><span class="hi">हमारा काम</span> · All previous work</div>
-      <h2 style="margin:8px 0 12px">The complete archive</h2>
+      <h1 class="pt" style="margin:8px 0 12px">The complete archive</h1>
       <p class="lead">Browse by style and occasion. Tap any design to view it full screen.</p>
       <div class="chips" id="galleryFilters" role="group" aria-label="Filter by category">
         ${CATS.map((c,i) => `<button class="chip" aria-pressed="${i === 0}" data-c="${c}">${c}</button>`).join('')}
@@ -186,7 +179,7 @@ const P = {
   services: () => `
     <section class="sec fade">
       <div class="eb"><span class="hi">सेवाएँ</span> · Services &amp; pricing</div>
-      <h2 style="margin:8px 0 12px">Clear services. Flexible quotations.</h2>
+      <h1 class="pt" style="margin:8px 0 12px">Clear services. Flexible quotations.</h1>
       <p class="lead">Rates are shared personally once you tell Pooja what you have in mind.</p>
       <div class="grid g3" style="margin-top:28px">${SV.map(serviceCard).join('')}</div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:20px">
@@ -202,7 +195,7 @@ const P = {
       <div class="two">
         <div>
           <div class="eb"><span class="hi">बुक करें</span> · Book appointment</div>
-          <h2 style="margin:8px 0 12px">Request first. Confirm personally on WhatsApp.</h2>
+          <h1 class="pt" style="margin:8px 0 12px">Request first. Confirm personally on WhatsApp.</h1>
           <p class="lead">Answer one question at a time. At the end you can send the prepared message to Pooja on WhatsApp.</p>
           <div class="notice" style="margin-top:16px"><b>This is an enquiry, not a booking.</b> Sending it does not confirm an appointment. Pooja will reply personally to confirm. No advance payment is needed.</div>
         </div>
@@ -215,7 +208,7 @@ const P = {
       <div class="two">
         <div>
           <div class="eb"><span class="hi">परिचय</span> · About &amp; contact</div>
-          <h2 style="margin:8px 0 16px">Meet Pooja</h2>
+          <h1 class="pt" style="margin:8px 0 16px">Meet Pooja</h1>
           <p class="lead">Pooja is a mehndi artist based in Sivasagar, Assam, offering bridal, engagement, Arabic, traditional Indian, festival, party and custom mehndi bookings.</p>
           <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam, from Tinsukia to Guwahati, subject to availability and advance arrangements. Studio visits are limited and should be discussed before booking.</p>
           <div class="ac">
@@ -238,15 +231,17 @@ const P = {
 
 let currentPhoto = 0;
 let lastPhotoTrigger = null;
+let viewerList = W;
+let galleryList = W;
 
 function openPhoto(id, trigger) {
-  const index = W.findIndex(w => w.id === Number(id));
+  const cat = trigger && trigger.dataset ? trigger.dataset.c : '';
+  viewerList = trigger && trigger.closest && trigger.closest('#gal') ? galleryList : cat ? W.filter(w => w.cats.includes(cat)) : W;
+  const index = viewerList.findIndex(w => w.id === Number(id));
   if (index < 0 || !viewer || !viewerStage) return;
-
   currentPhoto = index;
   lastPhotoTrigger = trigger || document.activeElement;
   showPhoto();
-
   viewer.classList.add('on');
   viewer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
@@ -254,14 +249,14 @@ function openPhoto(id, trigger) {
 }
 
 function showPhoto() {
-  const w = W[currentPhoto];
+  const w = viewerList[currentPhoto];
   if (!w || !viewerStage) return;
-
   viewerStage.innerHTML = pic(w, true);
-  viewerCaption.textContent = `${w.t} · ${currentPhoto + 1} of ${W.length}`;
-
-  if (viewerPrev) viewerPrev.disabled = W.length < 2;
-  if (viewerNext) viewerNext.disabled = W.length < 2;
+  viewerCaption.textContent = `${w.t} · ${currentPhoto + 1} of ${viewerList.length}`;
+  const single = viewerList.length < 2;
+  if (viewerPrev) viewerPrev.disabled = single;
+  if (viewerNext) viewerNext.disabled = single;
+  [-1, 1].forEach(d => { const n = viewerList[(currentPhoto + d + viewerList.length) % viewerList.length]; if (n) new Image().src = n.s; });
 }
 
 function closeV() {
@@ -279,7 +274,7 @@ function closeV() {
 }
 
 function changePhoto(direction) {
-  currentPhoto = (currentPhoto + direction + W.length) % W.length;
+  currentPhoto = (currentPhoto + direction + viewerList.length) % viewerList.length;
   showPhoto();
 }
 
@@ -305,19 +300,10 @@ function drawGallery(category) {
   const gal = document.getElementById('gal');
   const none = document.getElementById('none');
   if (!gal) return;
-
-  const filtered = category === 'All Work'
-    ? W
-    : W.filter(w => w.cats.includes(category));
-
-  gal.innerHTML = filtered.map(tile).join('');
-
-  if (none) none.hidden = filtered.length !== 0;
-
-  document.querySelectorAll('#galleryFilters .chip').forEach(button => {
-    const active = button.dataset.c === category;
-    button.setAttribute('aria-pressed', String(active));
-  });
+  galleryList = category === 'All Work' ? W : W.filter(w => w.cats.includes(category));
+  gal.innerHTML = galleryList.map(tile).join('');
+  if (none) none.hidden = galleryList.length !== 0;
+  document.querySelectorAll('#galleryFilters .chip').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.c === category)));
 }
 
 function initWork() {
@@ -346,10 +332,7 @@ function initWork() {
 
 /* HOMEPAGE SERVICE SELECTOR */
 
-const serviceCategories = [
-  'Bridal', 'Bridal', 'Arabic', 'Traditional',
-  'Traditional', 'Bridal', 'Custom'
-];
+const serviceCategories = ['Bridal', 'Bridal', 'Arabic', 'Traditional', 'Traditional', 'Hands', 'Custom'];
 
 function initSv() {
   const el = document.getElementById('sv');
@@ -369,7 +352,7 @@ function initSv() {
       <div class="svb fade" role="tabpanel">
         <div class="svph">
           ${photos.slice(0,3).map(w => `
-            <button class="pol" data-id="${w.id}" style="--p:${w.p}" aria-label="Open ${w.t}">
+            <button class="pol" data-id="${w.id}" data-c="${category}" style="--p:${w.p}" aria-label="Open ${w.t}">
               <span class="im">${pic(w)}</span>
             </button>`).join('')}
         </div>
@@ -380,7 +363,7 @@ function initSv() {
           <span class="pr">Price on request</span>
           <div class="ac">
             <a class="btn" href="#book" data-sv="${service[0]}">Enquire</a>
-            <a class="btn o" href="#work" data-cat="${category}">See ${photos.length} designs</a>
+            <a class="btn o" href="#work" data-cat="${category}">See ${photos.length} design${photos.length === 1 ? '' : 's'}</a>
           </div>
         </div>
       </div>`;
@@ -400,10 +383,10 @@ function initSv() {
 /* WHY POOJA */
 
 const WY = [
-  ['A personal artist','Personal service','Pooja personally handles your enquiry and mehndi appointment.'],
-  ['Home visits','At your home','Home visits are the usual arrangement. Studio visits are limited and need prior discussion.'],
-  ['Personal confirmation','Confirmed personally','Pooja personally reviews and confirms every request on WhatsApp.'],
-  ['No advance initially','No advance','Nothing is paid to send an enquiry.']
+  ['A personal artist','Personal service','Pooja personally handles your enquiry and mehndi appointment.','<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'],
+  ['Home visits','At your home','Home visits are the usual arrangement. Studio visits are limited and need prior discussion.','<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+  ['Personal confirmation','Confirmed personally','Pooja personally reviews and confirms every request on WhatsApp.','<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
+  ['No advance initially','No advance','Nothing is paid to send an enquiry.','<circle cx="12" cy="12" r="9"/><path d="M8.5 7.5h7M8.5 11h7M8.5 7.5h1.8a3.2 3.2 0 0 1 0 6.4H8.5l5.2 4"/>']
 ];
 
 let whyTimer = null;
@@ -419,7 +402,7 @@ function initWy() {
     <div class="wyt" role="tablist" aria-label="Why Pooja">
       ${WY.map((w,i) => `
         <button class="wyb" role="tab" aria-selected="${i === 0}" data-i="${i}">
-          <span>${w[1]}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">${w[3]}</svg><span>${w[1]}</span>
         </button>`).join('')}
     </div>
     <div class="wyp" role="tabpanel" aria-live="polite"></div>`;
@@ -508,32 +491,22 @@ function nextHeroId(visibleIds) {
 }
 
 function swapHero(element) {
-  const visibleIds = [...document.querySelectorAll('.stack .pol')]
-    .map(item => Number(item.dataset.id));
-
+  const visibleIds = [...document.querySelectorAll('.stack .pol')].map(item => Number(item.dataset.id));
   const w = W.find(item => item.id === nextHeroId(visibleIds));
   if (!w) return;
-
   element.classList.add('sw');
-
   setTimeout(() => {
     if (!document.contains(element)) return;
-
+    let done = false;
+    const finish = () => { if (!done) { done = true; element.classList.remove('sw'); } };
     const img = element.querySelector('img');
-    if (img) {
-      img.src = w.s;
-      img.alt = w.t;
-      img.loading = 'eager';
-      img.fetchPriority = 'high';
-    }
-
+    if (img) { img.onload = finish; img.onerror = finish; img.src = w.s; img.alt = w.t; }
     const caption = element.querySelector('.cp');
     if (caption) caption.textContent = w.t;
-
     element.dataset.id = w.id;
-    element.style.setProperty('--p',w.p);
-    element.setAttribute('aria-label','Open ' + w.t);
-    element.classList.remove('sw');
+    element.style.setProperty('--p', w.p);
+    element.setAttribute('aria-label', 'Open ' + w.t);
+    setTimeout(finish, 1200);
   }, reducedMotion ? 0 : 460);
 }
 
@@ -547,7 +520,7 @@ function startHero() {
   const slots = [...stack.querySelectorAll('.pol')];
   if (!slots.length) return;
 
-  stack.onpointerenter = () => { heroPaused = true; };
+  stack.onpointerenter = e => { if (e.pointerType === 'mouse') heroPaused = true; };
   stack.onpointerleave = () => { heroPaused = false; };
 
   heroTimer = setInterval(() => {
@@ -590,44 +563,48 @@ const QUESTIONS = [
     k:'phone',
     type:'text',
     placeholder:'10-digit mobile number',
-    validate:value => /^[6-9]\d{9}$/.test(value) || 'Enter a valid 10-digit Indian mobile number.'
+    validate:value => /^[6-9]\d{9}$/.test(cleanPhone(value)) || 'Enter a valid 10-digit Indian mobile number.'
   }
 ];
+
+const localISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const prettyDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(s + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : (s || 'Not specified');
+const cleanPhone = v => String(v).replace(/[\s\-()]/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, '');
 
 function enquiryMessage() {
   return `Hello Pooja, I would like to enquire about a mehndi appointment.
 
 Service: ${answers.service || 'Not specified'}
-Event date: ${answers.date || 'Not specified'}
+Event date: ${prettyDate(answers.date)}
 Location: ${answers.location || 'Not specified'}
 Coverage: ${answers.coverage || 'Not specified'}
 Design reference: ${answers.reference || 'Not specified'}
 Name: ${answers.name || 'Not specified'}
-WhatsApp: ${answers.phone || 'Not specified'}
+WhatsApp: ${answers.phone ? '+91 ' + answers.phone : 'Not specified'}
 
 Please let me know your availability and quotation. I understand this is an enquiry and the appointment is confirmed only after your personal reply.`;
 }
 
-function renderBooking() {
+function renderBooking(focus = false) {
   const log = document.getElementById('log');
   const controls = document.getElementById('ctl');
   if (!log || !controls) return;
-
   log.innerHTML = '';
   controls.innerHTML = '';
 
-  QUESTIONS.slice(0,bookingStep).forEach(question => {
-    const message = document.createElement('div');
-    message.className = 'b';
-    message.innerHTML = `<b>${question.q}</b><br>${answers[question.k] || 'Not specified'}`;
-    log.appendChild(message);
-  });
+  const bubble = (text, cls = '') => { const d = document.createElement('div'); d.className = ('b ' + cls).trim(); d.textContent = text; log.appendChild(d); return d; };
+  const makeBtn = (cls, text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = fn; controls.appendChild(b); return b; };
+  const addBack = () => { if (bookingStep > 0) makeBtn('txt', '← Back', () => { bookingStep--; delete answers[QUESTIONS[bookingStep].k]; renderBooking(true); }); };
+
+  QUESTIONS.slice(0, bookingStep).forEach(q => { bubble(q.q); bubble(q.type === 'date' ? prettyDate(answers[q.k]) : (answers[q.k] || 'Not specified'), 'me'); });
 
   if (bookingStep >= QUESTIONS.length) {
-    const ready = document.createElement('div');
-    ready.className = 'b';
-    ready.innerHTML = '<b>Your enquiry is ready.</b><br>Review the details and send the message to Pooja on WhatsApp.';
-    log.appendChild(ready);
+    bubble('Thank you! Here is your enquiry for Pooja. Please review it, then send it on WhatsApp.');
+    bubble(enquiryMessage(), 'pre');
+    const note = document.createElement('div');
+    note.className = 'b';
+    note.innerHTML = '<b>Not confirmed yet.</b> Your appointment is confirmed only after Pooja replies personally.';
+    log.appendChild(note);
 
     const send = document.createElement('a');
     send.className = 'btn';
@@ -637,99 +614,53 @@ function renderBooking() {
     send.rel = 'noopener';
     controls.appendChild(send);
 
-    const restart = document.createElement('button');
-    restart.className = 'txt';
-    restart.textContent = 'Start again';
-    restart.onclick = () => {
-      answers = {};
-      bookingStep = 0;
-      renderBooking();
-    };
-    controls.appendChild(restart);
+    const copy = makeBtn('btn o', 'Copy message', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(enquiryMessage()).then(() => { copy.textContent = 'Copied'; }).catch(() => { copy.textContent = 'Copy not available'; });
+    });
+    makeBtn('txt', 'Start again', () => { answers = {}; bookingStep = 0; renderBooking(); });
+    addBack();
+    log.scrollTop = log.scrollHeight;
     return;
   }
 
   const question = QUESTIONS[bookingStep];
-  const prompt = document.createElement('div');
-  prompt.className = 'b';
-  prompt.textContent = question.q;
-  log.appendChild(prompt);
-
-  const answer = value => {
-    answers[question.k] = value;
-    bookingStep++;
-    renderBooking();
-  };
+  bubble(question.q);
+  const answer = value => { answers[question.k] = value; bookingStep++; renderBooking(true); };
 
   if (question.type === 'select') {
-    question.options.forEach(option => {
-      const button = document.createElement('button');
-      button.className = 'opt';
-      button.type = 'button';
-      button.textContent = option;
-      button.onclick = () => answer(option);
-      controls.appendChild(button);
-    });
+    question.options.forEach(option => makeBtn('opt', option, () => answer(option)));
   } else {
     const input = document.createElement('input');
     input.type = question.type === 'date' ? 'date' : 'text';
     input.placeholder = question.placeholder || '';
-    input.setAttribute('aria-label',question.q);
-
-    if (question.type === 'date') {
-      input.min = new Date().toISOString().slice(0,10);
-    }
-
-    if (question.k === 'phone') input.inputMode = 'tel';
+    input.setAttribute('aria-label', question.q);
+    if (question.type === 'date') input.min = localISO();
+    if (question.k === 'phone') { input.inputMode = 'tel'; input.autocomplete = 'tel'; }
+    if (question.k === 'name') input.autocomplete = 'name';
 
     const error = document.createElement('div');
     error.id = 'er';
-    error.setAttribute('role','alert');
+    error.setAttribute('role', 'alert');
 
     const submit = () => {
       const value = input.value.trim();
-
-      if (!value) {
-        error.textContent = 'Please enter an answer.';
-        input.focus();
-        return;
-      }
-
-      if (question.type === 'date' && value < input.min) {
-        error.textContent = 'Please choose a date from today onwards.';
-        input.focus();
-        return;
-      }
-
-      if (question.validate) {
-        const result = question.validate(value);
-        if (result !== true) {
-          error.textContent = result;
-          input.focus();
-          return;
-        }
-      }
-
-      answer(value);
+      const fail = msg => { error.textContent = msg; input.focus(); };
+      if (!value) return fail('Please enter an answer.');
+      if (question.type === 'date' && value < input.min) return fail('Please choose a date from today onwards.');
+      if (question.validate) { const result = question.validate(value); if (result !== true) return fail(result); }
+      answer(question.k === 'phone' ? cleanPhone(value) : value);
     };
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 
-    input.addEventListener('keydown',e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        submit();
-      }
-    });
-
-    const button = document.createElement('button');
-    button.className = 'btn';
-    button.type = 'button';
-    button.textContent = 'Continue';
-    button.onclick = submit;
-
-    controls.append(input,button,error);
-    input.focus();
+    const next = document.createElement('button');
+    next.className = 'btn';
+    next.type = 'button';
+    next.textContent = 'Continue';
+    next.onclick = submit;
+    controls.append(input, next, error);
+    if (focus) input.focus();
   }
-
+  addBack();
   log.scrollTop = log.scrollHeight;
 }
 
@@ -771,11 +702,17 @@ function addWatermark(page) {
 
 /* PAGE NAVIGATION */
 
-function shutMenu() {
+function setMenu(open) {
   if (!nv || !mn) return;
-  nv.classList.remove('open');
-  mn.setAttribute('aria-expanded','false');
+  nv.classList.toggle('open', open);
+  mn.setAttribute('aria-expanded', String(open));
+  mn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  mn.textContent = open ? '✕' : '☰';
 }
+
+function shutMenu() { setMenu(false); }
+
+let firstRoute = true;
 
 function route() {
   closeV();
@@ -787,94 +724,168 @@ function route() {
   app.innerHTML = P[currentPage]();
 
   document.querySelectorAll('a.l').forEach(link => {
-    if (link.getAttribute('href') === '#' + currentPage) {
-      link.setAttribute('aria-current','page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
+    if (link.getAttribute('href') === '#' + currentPage) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
 
   app.querySelectorAll('.vine path').forEach(path => {
-    if (!reducedMotion) {
-      path.style.setProperty('--L',Math.ceil(path.getTotalLength()) + 2);
-      path.parentNode.classList.add('in');
-    }
+    path.style.setProperty('--L', Math.ceil(path.getTotalLength()) + 2);
+    if (reducedMotion) path.parentNode.classList.add('in');
+    else drawObserver.observe(path.parentNode);
   });
 
   if (currentPage === 'work') initWork();
-
   addWatermark(currentPage);
 
-  if (currentPage === 'home') {
-    initSv();
-    initWy();
-    startHero();
-  }
+  if (currentPage === 'home') { initSv(); initWy(); startHero(); }
 
   if (currentPage === 'book') {
     answers = {};
     bookingStep = 0;
-
-    if (window._svc) {
-      answers.service = window._svc;
-      bookingStep = 1;
-      window._svc = '';
-    }
-
+    if (window._svc) { answers.service = window._svc; bookingStep = 1; window._svc = ''; }
     renderBooking();
   }
 
+  setupReveal();
   shutMenu();
-  window.scrollTo({top:0,behavior:reducedMotion ? 'auto' : 'smooth'});
+
+  if (!firstRoute) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    app.focus({ preventScroll: true });
+  }
+  firstRoute = false;
 
   document.title = currentPage === 'home'
     ? 'Pooja Mehndi Artistry | Mehndi artist in Sivasagar, Assam'
     : currentPage[0].toUpperCase() + currentPage.slice(1) + ' · Pooja Mehndi Artistry';
+
+  updateBorder();
 }
 
-/* MENU AND GLOBAL CLICK HANDLING */
+/* SCROLL EFFECTS: reveal, vine drawing, border vines, progress bar */
 
-mn?.addEventListener('click',() => {
-  const open = nv.classList.toggle('open');
-  mn.setAttribute('aria-expanded',String(open));
+const drawObserver = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); drawObserver.unobserve(e.target); }
+}), { threshold: .6 });
+
+const revealObserver = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('rv-in'); revealObserver.unobserve(e.target); }
+}), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+
+function setupReveal() {
+  if (reducedMotion) return;
+  app.querySelectorAll('.sec > .eb, .sec > h1, .sec > h2, .card, .band, .svb, .chat, .row').forEach(el => {
+    el.classList.add('rv');
+    revealObserver.observe(el);
+  });
+}
+
+let borderEls = [];
+
+function buildBorder() {
+  const bd = document.getElementById('bd');
+  if (!bd) return;
+  const H = innerHeight;
+  const left = Math.max(20, (innerWidth - 1100) / 2 + 20);
+  const w = Math.min(56, Math.max(12, left - 8));
+  const cx = w / 2, amp = w * .16, l = w * .3, f = n => n.toFixed(1);
+  let d = 'M' + cx + ' -4';
+  for (let y = 0; y <= H + 4; y += 6) d += 'L' + f(cx + amp * Math.sin(y / 42)) + ' ' + y;
+  const items = [{ d, y: 0, m: 1 }];
+  for (let y = 30, k = 0; y < H - 10; y += 46, k++) {
+    const s = k % 2 ? 1 : -1, x = cx + amp * Math.sin(y / 42);
+    items.push({ d: `M${f(x)} ${y}q${f(s * l * .6)} -${f(l * .55)} ${f(s * l)} -${f(l * .2)}q${f(-s * l * .5)} ${f(l * .7)} ${f(-s * l)} ${f(l * .2)}z`, y, m: 0 });
+  }
+  const one = `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${items.map(i => `<path d="${i.d}" data-y="${i.y}" data-m="${i.m}"/>`).join('')}</svg>`;
+  bd.innerHTML = `<div class="bl">${one}</div><div class="br">${one}</div>`;
+  borderEls = [...bd.querySelectorAll('path')];
+  borderEls.forEach(e => { let L = 100; try { L = Math.ceil(e.getTotalLength()) + 1; } catch (x) {} e.dataset.l = L; e.style.strokeDasharray = L; });
+}
+
+function updateBorder() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = reducedMotion ? 1 : (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0);
+  const cut = Math.max(p, .05) * (innerHeight + 20);
+  borderEls.forEach(e => {
+    const L = +e.dataset.l, y = +e.dataset.y;
+    const q = e.dataset.m === '1' ? Math.min(1, cut / innerHeight) : Math.min(1, Math.max(0, (cut - y) / 40));
+    e.style.strokeDashoffset = (L * (1 - q)).toFixed(1);
+  });
+}
+
+const header = document.querySelector('header');
+const progress = document.createElement('div');
+progress.id = 'sp';
+progress.setAttribute('aria-hidden', 'true');
+document.body.appendChild(progress);
+
+let scrollTick = 0;
+function onScroll() {
+  if (scrollTick) return;
+  scrollTick = requestAnimationFrame(() => {
+    scrollTick = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
+    if (header) { if (scrollY > 80) header.classList.add('sm'); else if (scrollY < 20) header.classList.remove('sm'); }
+    updateBorder();
+  });
+}
+
+/* MENU, VIEWER EXTRAS AND GLOBAL CLICK HANDLING */
+
+mn?.addEventListener('click', () => setMenu(!nv.classList.contains('open')));
+
+let touchStartX = 0;
+viewer?.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+viewer?.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) changePhoto(dx < 0 ? 1 : -1);
 });
 
-document.addEventListener('click',e => {
-  const photoButton = e.target.closest('[data-id]');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') shutMenu();
+  if (e.key !== 'Tab' || !viewer?.classList.contains('on')) return;
+  const items = [viewerClose, viewerPrev, viewerNext].filter(b => b && !b.disabled);
+  const i = items.indexOf(document.activeElement);
+  const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
+  e.preventDefault();
+  items[next].focus();
+});
 
-  if (photoButton) {
-    openPhoto(photoButton.dataset.id,photoButton);
-    return;
-  }
+document.addEventListener('click', e => {
+  const photoButton = e.target.closest('[data-id]');
+  if (photoButton) { openPhoto(photoButton.dataset.id, photoButton); return; }
 
   const serviceLink = e.target.closest('a[data-sv]');
-  if (serviceLink) {
-    window._svc = serviceLink.dataset.sv;
-  }
+  if (serviceLink) window._svc = serviceLink.dataset.sv;
 
   const categoryLink = e.target.closest('a[data-cat]');
   if (categoryLink) {
-    try {
-      sessionStorage.setItem('pooja-gallery-category',categoryLink.dataset.cat);
-    } catch (error) {
-      console.warn('Could not save gallery category.',error);
-    }
+    try { sessionStorage.setItem('pooja-gallery-category', categoryLink.dataset.cat); }
+    catch (error) { console.warn('Could not save gallery category.', error); }
   }
 
-  if (e.target.closest('a[href^="#"]')) shutMenu();
+  const link = e.target.closest('a[href^="#"]');
+  if (link) {
+    shutMenu();
+    if (link.hash === (location.hash || '#home')) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  } else if (!e.target.closest('header')) shutMenu();
 });
+
+/* FOOTER */
+
+const yearEl = document.getElementById('yr');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+document.getElementById('toTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }));
+const siteFooter = document.querySelector('footer');
+if (siteFooter) { siteFooter.classList.add('wmh'); siteFooter.insertAdjacentHTML('afterbegin', mandala('w4')); }
 
 /* INITIALISE */
 
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange', route);
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', () => { buildBorder(); onScroll(); });
 
-const header = document.querySelector('header');
-
-window.addEventListener('scroll',() => {
-  if (!header) return;
-
-  if (window.scrollY > 80) header.classList.add('sm');
-  else if (window.scrollY < 20) header.classList.remove('sm');
-},{passive:true});
-
+buildBorder();
 route();
+onScroll();
