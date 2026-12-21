@@ -85,9 +85,9 @@ const P = {
   home: () => `
     <section class="hero fade">
       <div>
-        <h1>Every hand deserves a <em>beautiful story.</em></h1>
+        <h1>Mehndi Artist in <em>Sivasagar, Assam.</em></h1>
         <p class="hi hl">हर हाथ की अपनी एक सुंदर कहानी</p>
-        <p class="lead">Hand-drawn bridal, engagement, Arabic, traditional, festival, party and custom mehndi. Pooja is based in Sivasagar and primarily visits clients at home.</p>
+        <p class="lead">Every hand deserves a beautiful story. Explore hand-drawn bridal, engagement, Arabic, traditional, festival, party and custom mehndi. Pooja is based in Sivasagar and primarily visits clients at home.</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
           <a class="btn" href="#book">Request appointment</a>
           <a class="btn o" href="#work">Browse designs</a>
@@ -138,7 +138,7 @@ const P = {
 
     <section class="sec seo-links">
       <div class="eb">Explore services · Sivasagar &amp; Assam</div>
-      <p class="lead">Explore <a href="#services">Bridal Mehndi in Sivasagar</a> and <a href="#book">Mehndi bookings across Assam</a>.</p>
+      <p class="lead">Explore <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a> and <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.</p>
     </section>
 
     <section class="sec">
