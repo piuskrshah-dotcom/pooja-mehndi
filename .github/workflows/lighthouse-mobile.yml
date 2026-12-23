@@ -1,0 +1,86 @@
+name: Lighthouse mobile performance audit
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Install Lighthouse
+        run: npm install --no-save lighthouse
+
+      - name: Serve the static website
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pooja-site-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/pooja-site-server.log
+          exit 1
+
+      - name: Run mobile Lighthouse audit
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          npx lighthouse http://127.0.0.1:4173/ \
+            --chrome-path="$CHROME_PATH" \
+            --chrome-flags="--headless --no-sandbox" \
+            --form-factor=mobile \
+            --screenEmulation.mobile=true \
+            --throttling-method=simulate \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json \
+            --output-path=./lighthouse-mobile.json
+
+      - name: Print Lighthouse scores and Core Web Vitals
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const report = JSON.parse(fs.readFileSync('lighthouse-mobile.json', 'utf8'));
+          const score = name => Math.round((report.categories[name]?.score ?? 0) * 100);
+          const metric = name => {
+            const item = report.audits[name];
+            return item ? item.displayValue : 'not available';
+          };
+          console.log('Performance:', score('performance'));
+          console.log('Accessibility:', score('accessibility'));
+          console.log('Best Practices:', score('best-practices'));
+          console.log('SEO:', score('seo'));
+          console.log('FCP:', metric('first-contentful-paint'));
+          console.log('LCP:', metric('largest-contentful-paint'));
+          console.log('TBT:', metric('total-blocking-time'));
+          console.log('CLS:', metric('cumulative-layout-shift'));
+          console.log('Speed Index:', metric('speed-index'));
+          NODE
+
+      - name: Upload Lighthouse report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile-report
+          path: lighthouse-mobile.json
+          if-no-files-found: error
+          retention-days: 14
