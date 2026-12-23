@@ -752,8 +752,15 @@ function route() {
 
   const page = (location.hash || '#home').slice(1);
   const currentPage = P[page] ? page : 'home';
+  // Keep the HTML-rendered homepage hero as the LCP element on the first visit.
+  // The remaining homepage sections and all subsequent routes remain JS-rendered.
+  const preRenderedHero = firstRoute && currentPage === 'home' ? app.querySelector('.hero') : null;
 
   app.innerHTML = P[currentPage]();
+  if (preRenderedHero) {
+    const generatedHero = app.querySelector('.hero');
+    if (generatedHero) generatedHero.replaceWith(preRenderedHero);
+  }
 
   document.querySelectorAll('a.l').forEach(link => {
     if (link.getAttribute('href') === '#' + currentPage) link.setAttribute('aria-current', 'page');
