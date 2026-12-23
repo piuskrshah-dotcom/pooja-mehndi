@@ -107,7 +107,7 @@ for path in HTML_FILES:
 def jpeg_dimensions(path):
     """Read intrinsic dimensions from a JPEG SOF marker using only the stdlib."""
     data = path.read_bytes()
-    if len(data) < 4 or data[:2] != b"\\xff\\xd8":
+    if len(data) < 4 or data[:2] != b"\xff\xd8":
         return None
     i = 2
     sof_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
@@ -140,25 +140,25 @@ def check_home_performance_hints():
     home = ROOT / "index.html"
     html = home.read_text(encoding="utf-8")
     image_preloads = re.findall(
-        r'<link\\b(?=[^>]*\\brel=["\\']preload["\\'])(?=[^>]*\\bas=["\\']image["\\'])[^>]*\\bhref=["\\']([^"\\']+)',
+        r'<link\b(?=[^>]*\brel=["\']preload["\'])(?=[^>]*\bas=["\']image["\'])[^>]*\bhref=["\']([^"\']+)',
         html,
         flags=re.I,
     )
     if image_preloads != ["p03.jpg"]:
         ERRORS.append(f"index.html: expected only the identified LCP image p03.jpg to be preloaded, found {image_preloads}")
-    font_links = re.findall(r'<link\\b[^>]*fonts\\.googleapis\\.com/css2[^>]*>', html, flags=re.I)
+    font_links = re.findall(r'<link\b[^>]*fonts\.googleapis\.com/css2[^>]*>', html, flags=re.I)
     font_preload = any('rel="preload"' in tag and 'as="style"' in tag for tag in font_links)
     font_async = any('rel="stylesheet"' in tag and 'media="print"' in tag and 'onload=' in tag for tag in font_links)
     if not (font_preload and font_async):
         ERRORS.append("index.html: Google Fonts stylesheet should be preloaded and applied asynchronously")
     if "<noscript><link" not in html or "fonts.googleapis.com/css2" not in html.split("<noscript>", 1)[-1].split("</noscript>", 1)[0]:
         ERRORS.append("index.html: Google Fonts noscript fallback is missing")
-    if not re.search(r'<script\\s+src=["\\']app\\.js["\\']\\s+defer(?:\\s|>)', html, flags=re.I):
+    if not re.search(r'<script\s+src=["\']app\.js["\']\s+defer(?:\s|>)', html, flags=re.I):
         ERRORS.append("index.html: app.js should use defer")
 
 def check_image_dimensions():
     app_js = ROOT / "app.js"
-    match = re.search(r"const IMG_DIMENSIONS = (\\[[^\\n]+\\]);", app_js.read_text(encoding="utf-8"))
+    match = re.search(r"const IMG_DIMENSIONS = (\[[^\n]+\]);", app_js.read_text(encoding="utf-8"))
     if not match:
         ERRORS.append("app.js: IMG_DIMENSIONS array not found")
         return
