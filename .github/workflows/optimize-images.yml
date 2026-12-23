@@ -1,0 +1,42 @@
+name: Generate responsive portfolio images
+
+on:
+  push:
+    branches:
+      - 'phase-7b-*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: responsive-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimisation branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install image conversion engine
+        run: npm install --no-save sharp
+      - name: Generate responsive WebP and AVIF variants
+        run: node scripts/optimize_images.mjs
+      - name: Commit generated image variants
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/optimized
+          if git diff --cached --quiet; then
+            echo "No generated image changes."
+            exit 0
+          fi
+          git commit -m "Generate responsive WebP and AVIF portfolio images"
+          git push origin "HEAD:${{ github.ref_name }}"
