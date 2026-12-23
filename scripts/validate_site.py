@@ -104,8 +104,89 @@ for path in HTML_FILES:
     for ref in parser.links:
         check_local_reference(path, ref)
 
+def jpeg_dimensions(path):
+    """Read intrinsic dimensions from a JPEG SOF marker using only the stdlib."""
+    data = path.read_bytes()
+    if len(data) < 4 or data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    sof_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+    while i < len(data):
+        while i < len(data) and data[i] != 0xFF:
+            i += 1
+        while i < len(data) and data[i] == 0xFF:
+            i += 1
+        if i >= len(data):
+            break
+        marker = data[i]
+        i += 1
+        if marker in (0xD9, 0xDA):
+            break
+        if 0xD0 <= marker <= 0xD7 or marker == 0x01:
+            continue
+        if i + 1 >= len(data):
+            break
+        segment_length = (data[i] << 8) | data[i + 1]
+        if segment_length < 2 or i + segment_length > len(data):
+            break
+        if marker in sof_markers and segment_length >= 7:
+            height = (data[i + 3] << 8) | data[i + 4]
+            width = (data[i + 5] << 8) | data[i + 6]
+            return [width, height]
+        i += segment_length
+    return None
+
+def check_home_performance_hints():
+    home = ROOT / "index.html"
+    html = home.read_text(encoding="utf-8")
+    image_preloads = re.findall(
+        r'<link\b(?=[^>]*\brel=["\']preload["\'])(?=[^>]*\bas=["\']image["\'])[^>]*\bhref=["\']([^"\']+)',
+        html,
+        flags=re.I,
+    )
+    if image_preloads != ["p03.jpg"]:
+        ERRORS.append(f"index.html: expected only the identified LCP image p03.jpg to be preloaded, found {image_preloads}")
+    font_links = re.findall(r'<link\b[^>]*fonts\.googleapis\.com/css2[^>]*>', html, flags=re.I)
+    font_preload = any('rel="preload"' in tag and 'as="style"' in tag for tag in font_links)
+    font_async = any('rel="stylesheet"' in tag and 'media="print"' in tag and 'onload=' in tag for tag in font_links)
+    if not (font_preload and font_async):
+        ERRORS.append("index.html: Google Fonts stylesheet should be preloaded and applied asynchronously")
+    if "<noscript><link" not in html or "fonts.googleapis.com/css2" not in html.split("<noscript>", 1)[-1].split("</noscript>", 1)[0]:
+        ERRORS.append("index.html: Google Fonts noscript fallback is missing")
+    if not re.search(r'<script\s+src=["\']app\.js["\']\s+defer(?:\s|>)', html, flags=re.I):
+        ERRORS.append("index.html: app.js should use defer")
+
+def check_image_dimensions():
+    app_js = ROOT / "app.js"
+    match = re.search(r"const IMG_DIMENSIONS = (\[[^\n]+\]);", app_js.read_text(encoding="utf-8"))
+    if not match:
+        ERRORS.append("app.js: IMG_DIMENSIONS array not found")
+        return
+    try:
+        declared = json.loads(match.group(1))
+    except ValueError as exc:
+        ERRORS.append(f"app.js: IMG_DIMENSIONS is not valid JSON: {exc}")
+        return
+    if len(declared) != 17:
+        ERRORS.append(f"app.js: expected 17 image dimension entries, found {len(declared)}")
+        return
+    for index, expected in enumerate(declared, start=1):
+        image = ROOT / f"p{index:02d}.jpg"
+        if not image.exists():
+            fail(image, "portfolio image is missing")
+            continue
+        actual = jpeg_dimensions(image)
+        if actual is None:
+            fail(image, "could not read JPEG intrinsic dimensions")
+        elif actual != expected:
+            fail(app_js, f"p{index:02d}.jpg dimensions are declared as {expected} but file is {actual}")
+
+
 if not HTML_FILES:
     ERRORS.append("No HTML files found")
+
+check_home_performance_hints()
+check_image_dimensions()
 
 sitemap = ROOT / "sitemap.xml"
 robots = ROOT / "robots.txt"

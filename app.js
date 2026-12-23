@@ -63,8 +63,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Verified intrinsic dimensions for the original portfolio JPEGs, indexed by portfolio ID.
 const IMG_DIMENSIONS = [[760,1612],[760,1612],[760,1612],[760,1612],[760,1612],[760,1688],[720,720],[720,720],[720,720],[720,960],[720,960],[720,959],[720,959],[720,961],[720,960],[720,960],[720,960]];
 
-const pic = (w, priority = false) =>
-  `<img src="${w.s}" alt="${w.t}" width="${IMG_DIMENSIONS[w.id][0]}" height="${IMG_DIMENSIONS[w.id][1]}" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
+const pic = (w, eager = false, highPriority = false) =>
+  `<img src="${w.s}" alt="${w.t}" width="${IMG_DIMENSIONS[w.id][0]}" height="${IMG_DIMENSIONS[w.id][1]}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">`;
 
 const rotations = [-2, 1.5, -1, 2];
 
@@ -109,7 +109,7 @@ const P = {
             'left:40%;bottom:0;--w:34%'
           ];
           return `<button class="pol" data-id="${w.id}" style="--r:${rotations[i]}deg;--p:${w.p};${positions[i]}" aria-label="Open ${w.t}">
-            <span class="im">${pic(w,true)}</span><span class="cp">${w.t}</span>
+            <span class="im">${pic(w,true,w.id === 2)}</span><span class="cp">${w.t}</span>
           </button>`;
         }).join('')}
       </div>
@@ -254,7 +254,7 @@ function openPhoto(id, trigger) {
 function showPhoto() {
   const w = viewerList[currentPhoto];
   if (!w || !viewerStage) return;
-  viewerStage.innerHTML = pic(w, true);
+  viewerStage.innerHTML = pic(w, true, true);
   viewerCaption.textContent = `${w.t} · ${currentPhoto + 1} of ${viewerList.length}`;
   const single = viewerList.length < 2;
   if (viewerPrev) viewerPrev.disabled = single;
