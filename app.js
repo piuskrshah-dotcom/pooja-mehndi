@@ -72,8 +72,8 @@ const responsiveSet = (w, format) => {
 const pic = (w, eager = false, highPriority = false) => {
   const [width, height] = IMG_DIMENSIONS[w.id];
   return `<picture>
-    <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="(max-width: 760px) 80vw, 600px">
-    <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="(max-width: 760px) 80vw, 600px">
+    <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="(max-width: 600px) 45vw, 320px">
+    <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="(max-width: 600px) 45vw, 320px">
     <img src="${w.s}" alt="${w.t}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">
   </picture>`;
 };
