@@ -61,7 +61,7 @@ const W = [
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const pic = (w, priority = false) =>
-  `<img src="${w.s}" alt="${w.t}" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
+  `<img src="${w.s}" alt="${w.t}" width="800" height="1000" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
 
 const rotations = [-2, 1.5, -1, 2];
 
@@ -346,10 +346,10 @@ function initSv() {
     const photos = W.filter(w => w.cats.includes(category));
 
     el.innerHTML = `
-      <div class="chips" role="tablist" aria-label="Services">
-        ${SV.map((s,i) => `<button class="chip" role="tab" aria-selected="${i === current}" aria-pressed="${i === current}" data-i="${i}">${s[0]}</button>`).join('')}
+      <div class="chips" role="group" aria-label="Filter services">
+        ${SV.map((s,i) => `<button class="chip" type="button" aria-pressed="${i === current}" data-i="${i}">${s[0]}</button>`).join('')}
       </div>
-      <div class="svb fade" role="tabpanel">
+      <div class="svb fade">
         <div class="svph">
           ${photos.slice(0,3).map(w => `
             <button class="pol" data-id="${w.id}" data-c="${category}" style="--p:${w.p}" aria-label="Open ${w.t}">
@@ -414,7 +414,7 @@ function initWy() {
     current = index;
 
     buttons.forEach((button,i) => {
-      button.setAttribute('aria-selected', String(i === index));
+      button.setAttribute('aria-pressed', String(i === index));
       button.tabIndex = i === index ? 0 : -1;
     });
 
