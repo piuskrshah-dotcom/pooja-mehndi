@@ -1,9 +1,6 @@
 name: Generate responsive portfolio images
 
 on:
-  push:
-    branches:
-      - 'phase-7b-*'
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -16,13 +13,13 @@ concurrency:
 
 jobs:
   generate:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Check out optimisation branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.head_ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
