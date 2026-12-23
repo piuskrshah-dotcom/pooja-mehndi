@@ -1,0 +1,68 @@
+name: Live production Lighthouse audit
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Install Lighthouse
+        run: npm install --no-save lighthouse
+      - name: Audit the live production domain (mobile and desktop)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          set -e
+          for device in mobile desktop; do
+            for run in 1 2 3; do
+              echo "Production audit: $device run $run"
+              if [ "$device" = "mobile" ]; then
+                npx lighthouse https://poojamehndi.co.in/ --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=mobile --screenEmulation.mobile=true --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-$device-$run.json"
+              else
+                npx lighthouse https://poojamehndi.co.in/ --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=desktop --screenEmulation.mobile=false --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-$device-$run.json"
+              fi
+            done
+          done
+      - name: Print scores and medians
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
+          for (const device of ['mobile','desktop']) {
+            const runs=[1,2,3].map(n=>JSON.parse(fs.readFileSync(`production-${device}-${n}.json`,'utf8')));
+            const score=(r,k)=>Math.round((r.categories[k]?.score??0)*100);
+            console.log(`--- ${device.toUpperCase()} ---`);
+            for (const k of ['performance','accessibility','best-practices','seo']) {
+              const values=runs.map(r=>score(r,k));
+              console.log(`${k}: ${values.join(', ')} | median ${median(values)}`);
+            }
+            for (const [label,key] of [['FCP','first-contentful-paint'],['LCP','largest-contentful-paint'],['TBT','total-blocking-time'],['CLS','cumulative-layout-shift'],['Speed Index','speed-index']]) {
+              const values=runs.map(r=>r.audits[key]?.numericValue??0);
+              const value=median(values);
+              console.log(`${label}: ${key==='cumulative-layout-shift'?value.toFixed(3):Math.round(value)+' ms'}`);
+            }
+          }
+          NODE
+      - name: Upload production Lighthouse reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-production-lighthouse-reports
+          path: production-*.json
+          if-no-files-found: error
+          retention-days: 14
