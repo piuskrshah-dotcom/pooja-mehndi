@@ -12,7 +12,7 @@ Measure the currently deployed https://poojamehndi.co.in/ independently of local
 - FCP, LCP, TBT, CLS and Speed Index medians.
 - Raw JSON reports retained as a workflow artifact for inspection.
 
-## Results — live production
+## Results — pre-optimisation production baseline
 
 All six audits completed successfully. Medians are calculated from three independent runs per device.
 
@@ -44,7 +44,7 @@ All six audits completed successfully. Medians are calculated from three indepen
 ## Interpretation and next investigation
 - The live mobile site is close to the target, with a Performance median of 99 and zero measured layout shift.
 - Desktop is the main performance gap: median Performance 68 and LCP 4.0 seconds.
-- First priority should be a controlled production comparison of responsive portfolio image delivery, while preserving all 17 original photographs and visual layout.
+- Responsive portfolio image delivery has now been implemented and deployed, preserving all 17 original JPEG photographs as fallbacks and keeping the visual layout unchanged.
 - Next, investigate why desktop LCP alternates between hero text and the hero image. Do not apply a blanket preload or animation change without checking which element is actually LCP in repeat runs.
 - Do not make speculative CSS/JS changes or remove visual features to chase a score. Validate visual quality, booking flow and mobile behaviour alongside Lighthouse.
 - Lighthouse's simulated lab results vary between runs and are not a substitute for field data from real visitors.
@@ -54,8 +54,18 @@ GitHub Actions artifact: `live-production-lighthouse-reports` (six raw JSON repo
 
 Workflow run: https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51366465771
 
+## Deployment record
+- Phase 7A through Phase 7H changes have been merged into `main`.
+- GitHub Pages build and deployment workflow run: https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51368099150
+- Deployment job completed successfully on 2026-12-23.
+- Static-site validation on the final deployed commit completed successfully: https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51368035569
+- Final deployed commit: `248b919cf8f1532d3fc1ef11e19883d8d0721af6`.
+
+## Post-deployment verification still required
+The six-run Lighthouse results above are the pre-change production baseline. A fresh live-domain Lighthouse run and a visual/booking regression check have not yet been completed after the deployment. Do not present the baseline scores as post-deployment results.
+
 ## Safety
-This workflow is read-only. It does not deploy, change DNS, edit production files or merge any pull request.
+The audit workflow itself is read-only. Production code changes were deployed through the approved pull-request merges and GitHub Pages deployment workflow.
 
 ## Conclusion
-The production target is not yet met across devices. Mobile is effectively at 99; desktop requires focused diagnosis. The audit workflow and this report are on PR #11, which remains open and unmerged.
+The optimisation changes are merged and the GitHub Pages deployment job succeeded. The pre-change baseline was mobile Performance 99 and desktop Performance 68. Post-deployment performance must be measured separately before claiming the new scores.
