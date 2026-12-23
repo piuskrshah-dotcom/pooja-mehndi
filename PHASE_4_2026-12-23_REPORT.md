@@ -12,26 +12,26 @@ Improve the existing website in place. Preserve its design, content, portfolio, 
    - Added preload hints for the three above-the-fold portfolio images used by the homepage hero.
    - Removed two font families not used by the inspected CSS/application source (Rozha One and Great Vibes) from the Google Fonts request. Retained Fraunces, DM Sans and Amita.
 2. `app.js`
-   - Added explicit intrinsic dimensions to portfolio image elements (800 × 1000) while retaining the existing image wrapper/cropping behaviour and lazy/eager loading strategy.
+   - Added verified intrinsic dimensions to all 17 portfolio image elements using dimensions parsed from the original JPEG files. Retained the existing image wrapper/cropping behaviour and lazy/eager loading strategy.
    - Corrected the services selector semantics: it is a pressed-state filter group, not an ARIA tab interface. Changed its container to `role="group"`, removed tab roles/selected state, and retained `aria-pressed` updates.
 3. `style.css`
    - Reserved a 4:5 image box for portfolio images to reduce layout movement while images load.
 4. `bridal-mehndi-sivasagar/index.html` and `mehndi-artist-assam/index.html`
-   - Added explicit dimensions to the four portfolio images on each page and reserved their display aspect ratio.
+   - Added verified source dimensions to the four portfolio images on each page; adjusted the gallery images to retain their original proportions rather than forcing a crop.
 
 ## Verification performed
 - Re-fetched all five modified source files from the working branch after commits.
 - Confirmed all three hero preload references exist.
 - Confirmed unused font families were removed from the Google Fonts request.
 - Confirmed the service selector uses a group and the active button's `aria-pressed` state is updated.
-- Confirmed image dimension attributes and gallery aspect-ratio rules exist on both SEO landing pages.
+- Confirmed source-accurate image dimension attributes exist on the homepage portfolio renderer and both SEO landing pages. Confirmed gallery images retain their source proportions.
 - No live browser test, JavaScript runtime test, production deployment test, PageSpeed rerun, network waterfall, image re-encoding, or booking-flow regression test has been performed in this phase.
 
 ## Important technical limits / remaining work
 - GitHub Pages does not provide a repository-level `_headers` file mechanism for setting arbitrary Cache-Control headers. Do not add a Cloudflare/CDN dependency or change hosting just to address Lighthouse's cache-lifetime suggestion. Revisit only if a measured response-header inspection proves it is necessary and the owner approves a hosting change.
 - The portfolio files remain JPEGs. This phase did not replace original portfolio assets or create WebP/AVIF variants because binary source assets were not downloaded and visually checked. Image conversion must preserve the actual portfolio photographs and compare quality before rollout.
 - Lighthouse's estimated savings (cache lifetimes, image delivery, render-blocking requests) are diagnostic opportunities, not guaranteed savings.
-- The 800 × 1000 attributes describe the intended 4:5 display box; the image wrapper uses object-fit cropping. If original source dimensions/aspect ratios are later inspected, update intrinsic dimensions to match actual files while preserving the layout box.
+- The homepage portfolio images have verified source dimensions (p01–p06: 760 × 1612 except p06 760 × 1688; p07–p09: 720 × 720; p10–p17: 720 × 959/960/961). Homepage cards intentionally crop within their existing 4:5 display wrapper; the two SEO galleries preserve original image proportions.
 - Performance score and LCP are lab measurements and can vary between runs. Retest all three URLs on mobile and desktop after deployment.
 
 ## Files changed
