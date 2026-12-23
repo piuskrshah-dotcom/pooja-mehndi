@@ -60,8 +60,11 @@ const W = [
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Verified intrinsic dimensions for the original portfolio JPEGs, indexed by portfolio ID.
+const IMG_DIMENSIONS = [[760,1612],[760,1612],[760,1612],[760,1612],[760,1612],[760,1688],[720,720],[720,720],[720,720],[720,960],[720,960],[720,959],[720,959],[720,961],[720,960],[720,960],[720,960]];
+
 const pic = (w, priority = false) =>
-  `<img src="${w.s}" alt="${w.t}" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
+  `<img src="${w.s}" alt="${w.t}" width="${IMG_DIMENSIONS[w.id][0]}" height="${IMG_DIMENSIONS[w.id][1]}" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
 
 const rotations = [-2, 1.5, -1, 2];
 
@@ -346,10 +349,10 @@ function initSv() {
     const photos = W.filter(w => w.cats.includes(category));
 
     el.innerHTML = `
-      <div class="chips" role="tablist" aria-label="Services">
-        ${SV.map((s,i) => `<button class="chip" role="tab" aria-selected="${i === current}" aria-pressed="${i === current}" data-i="${i}">${s[0]}</button>`).join('')}
+      <div class="chips" role="group" aria-label="Filter services">
+        ${SV.map((s,i) => `<button class="chip" type="button" aria-pressed="${i === current}" data-i="${i}">${s[0]}</button>`).join('')}
       </div>
-      <div class="svb fade" role="tabpanel">
+      <div class="svb fade">
         <div class="svph">
           ${photos.slice(0,3).map(w => `
             <button class="pol" data-id="${w.id}" data-c="${category}" style="--p:${w.p}" aria-label="Open ${w.t}">
