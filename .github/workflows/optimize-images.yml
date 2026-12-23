@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: responsive-images-${{ github.head_ref || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   generate:
@@ -47,4 +47,6 @@ jobs:
             exit 0
           fi
           git commit -m "Generate responsive WebP and AVIF portfolio images"
+          git fetch origin "${{ github.head_ref }}"
+          git rebase "origin/${{ github.head_ref }}"
           git push origin "HEAD:${{ github.head_ref }}"
