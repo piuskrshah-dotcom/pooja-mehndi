@@ -9,8 +9,14 @@ Reduce portfolio image transfer sizes on mobile using responsive AVIF and WebP a
 ## Implementation
 - Added `scripts/optimize_images.mjs`, which uses Sharp to generate width variants at 320, 480, 640 and the original image width (without upscaling).
 - Generates AVIF (quality 45) and WebP (quality 78) alternatives for all 17 original portfolio images.
-- Outputs assets under `assets/optimized/`; original JPEGs are not overwritten.
+- Outputs 136 files under `assets/optimized/`; original JPEGs are not overwritten.
+- Total generated asset bytes across all variants: 6,999,228 bytes. This is the repository footprint of all variants, not the amount a visitor downloads in one page view.
+- Original 17 JPEGs total 2,332,372 bytes.
+- Aggregate AVIF size for the 480px variants: 412,631 bytes (about 82% below the combined original JPEG bytes). At 640px: 642,647 bytes (about 72% below). These are file-size comparisons, not Lighthouse results.
+- Aggregate WebP size for the 480px variants: 985,950 bytes (about 58% below the combined original JPEG bytes).
 - Updated the shared portfolio image renderer to use a `picture` element with AVIF and WebP `srcset` sources and the original JPEG as the fallback.
+- Updated the homepage LCP preload to use responsive AVIF source candidates, avoiding an unnecessary JPEG preload for browsers supporting AVIF.
+- Updated the static validator to check the AVIF LCP preload.
 - Retains original alt text, width and height, eager/lazy loading behaviour, and fetch priority.
 - Added a GitHub Actions workflow to install Sharp, generate the variants, run static validation and JavaScript syntax validation, and commit the generated variants to this branch.
 
