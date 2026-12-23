@@ -33,11 +33,20 @@ All six audits completed successfully. Medians are calculated from three indepen
 - Desktop Performance scores: 67, 81, 68. Desktop LCP: 5,534, 1,679, 4,013 ms.
 - The large LCP spread means a single run is not representative. The mobile median is strong, while desktop is materially slower and less stable.
 
+## Findings from raw reports
+
+1. **The live site is still serving original JPEG portfolio images.** Lighthouse's live network records show requests such as `p06.jpg` and `p01.jpg`, rather than the responsive AVIF/WebP variants developed in the unmerged image-optimisation branch. The production site therefore does not yet contain those proposed image changes.
+2. **Image delivery is the clearest measured optimisation opportunity.** Lighthouse estimated approximately 996–1,008 KiB of potential image-delivery savings in the sampled runs. This is an audit estimate, not a guaranteed reduction in page weight or a measured score gain.
+3. **LCP element varies between runs.** Two desktop traces identify the hero lead paragraph (`main#app > section.hero > div > p.lead`) as LCP. Another identifies the hero image `p03.jpg`. The mobile trace inspected also identifies a hero portfolio image. This explains why one fixed LCP assumption would be unsafe.
+4. **Main-thread blocking is low.** Median TBT is 23 ms mobile and 24 ms desktop. The evidence does not support broad JavaScript removal as the first intervention.
+5. **Layout stability is good.** Median CLS is 0.000 mobile and 0.006 desktop.
+
 ## Interpretation and next investigation
 - The live mobile site is close to the target, with a Performance median of 99 and zero measured layout shift.
 - Desktop is the main performance gap: median Performance 68 and LCP 4.0 seconds.
-- TBT is low on both devices, so the current evidence does not point to heavy main-thread JavaScript as the primary bottleneck.
-- Do not make speculative CSS/JS changes or remove visual features to chase a score. Inspect the six raw JSON reports for desktop LCP element, request timing, image delivery, render-blocking resources and cache behaviour, then make only evidence-based changes.
+- First priority should be a controlled production comparison of responsive portfolio image delivery, while preserving all 17 original photographs and visual layout.
+- Next, investigate why desktop LCP alternates between hero text and the hero image. Do not apply a blanket preload or animation change without checking which element is actually LCP in repeat runs.
+- Do not make speculative CSS/JS changes or remove visual features to chase a score. Validate visual quality, booking flow and mobile behaviour alongside Lighthouse.
 - Lighthouse's simulated lab results vary between runs and are not a substitute for field data from real visitors.
 
 ## Artifact
