@@ -144,8 +144,8 @@ def check_home_performance_hints():
         html,
         flags=re.I,
     )
-    if image_preloads != ["p03.jpg"]:
-        ERRORS.append(f"index.html: expected only the identified LCP image p03.jpg to be preloaded, found {image_preloads}")
+    if image_preloads != ["assets/optimized/p03-640.avif"]:
+        ERRORS.append(f"index.html: expected only the responsive AVIF variant of the identified LCP image to be preloaded, found {image_preloads}")
     font_links = re.findall(r'<link\b[^>]*fonts\.googleapis\.com/css2[^>]*>', html, flags=re.I)
     font_preload = any('rel="preload"' in tag and 'as="style"' in tag for tag in font_links)
     font_async = any('rel="stylesheet"' in tag and 'media="print"' in tag and 'onload=' in tag for tag in font_links)
