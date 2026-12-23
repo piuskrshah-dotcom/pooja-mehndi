@@ -158,14 +158,14 @@ def check_home_performance_hints():
 
 def check_responsive_hero_rotation():
     app_js = (ROOT / "app.js").read_text(encoding="utf-8")
-    match = re.search(r"function swapHero\\(element\\) \\{(.*?)\\n\\}", app_js, flags=re.S)
+    match = re.search(r"function swapHero\(element\) \{([\s\S]*?)\n\}", app_js, flags=re.S)
     if not match:
         ERRORS.append("app.js: swapHero function not found")
         return
     body = match.group(1)
     if "imageFrame.innerHTML = pic(w, true, false)" not in body:
         ERRORS.append("app.js: hero rotation must replace the complete responsive picture through pic()")
-    if re.search(r"\\bimg\\.src\\s*=\\s*w\\.s", body):
+    if re.search(r"\bimg\.src\s*=\s*w\.s", body):
         ERRORS.append("app.js: hero rotation must not update only the JPEG fallback source")
 
 
