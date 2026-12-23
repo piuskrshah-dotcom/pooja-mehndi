@@ -14,7 +14,7 @@ const viewerPrev = document.getElementById('vp');
 const viewerNext = document.getElementById('vn');
 
 const WA = '918721804332';
-const IG = 'poojamehandi.sivasagar';
+const IG = 'poojamehndi.artistry';
 
 const CATS = [
   'All Work', 'Bridal', 'Arabic', 'Traditional',
@@ -210,7 +210,7 @@ const P = {
           <div class="eb"><span class="hi">परिचय</span> · About &amp; contact</div>
           <h1 class="pt" style="margin:8px 0 16px">Meet Pooja</h1>
           <p class="lead">Pooja is a mehndi artist based in Sivasagar, Assam, offering bridal, engagement, Arabic, traditional Indian, festival, party and custom mehndi bookings.</p>
-          <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam, from Tinsukia to Guwahati, subject to availability and advance arrangements. Studio visits are limited and should be discussed before booking.</p>
+          <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam, from Tinsukia to Guwahati, subject to availability and advance arrangements. Studio appointments are rare and available only by prior arrangement.</p>
           <div class="ac">
             <a class="btn" href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp Pooja</a>
             <a class="btn o" href="https://instagram.com/${IG}" target="_blank" rel="noopener">Instagram</a>
