@@ -17,7 +17,7 @@ Add a lightweight, dependency-free validation layer for the existing static webs
 ## Verification status
 - Files were created on the feature branch and committed.
 - The workflow is configured to execute the validator in GitHub Actions.
-- **Not yet verified:** a completed GitHub Actions run. The validator has not been run against a checked-out repository in this environment, so this phase is submitted for CI verification rather than described as locally test-passed.
+- **Verified in GitHub Actions:** workflow run #1 completed successfully (run ID `51218192891`; conclusion `success`) for this pull request's submitted commit. This confirms the Python validator and `node --check app.js` completed successfully in the hosted runner.
 - These checks are structural safeguards; they do not replace browser testing, accessibility testing, Lighthouse, or a booking-flow test.
 
 ## Deployment
