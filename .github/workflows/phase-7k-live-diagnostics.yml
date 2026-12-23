@@ -1,0 +1,41 @@
+name: Phase 7K live resource diagnostics
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-live-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect production response headers and resource sizes
+        run: |
+          set -euo pipefail
+          urls=(
+            "https://poojamehndi.co.in/"
+            "https://poojamehndi.co.in/style.css"
+            "https://poojamehndi.co.in/app.js"
+            "https://poojamehndi.co.in/assets/optimized/p03-640.avif"
+            "https://poojamehndi.co.in/assets/optimized/p03-640.webp"
+          )
+          : > phase-7k-live-headers.txt
+          for url in "${urls[@]}"; do
+            echo "===== $url =====" | tee -a phase-7k-live-headers.txt
+            curl --location --silent --show-error --head --max-time 30 "$url" | tee -a phase-7k-live-headers.txt
+            echo | tee -a phase-7k-live-headers.txt
+          done
+          echo "===== Download sizes (curl transfer bytes) =====" | tee -a phase-7k-live-headers.txt
+          for url in "${urls[@]}"; do
+            bytes=$(curl --location --silent --show-error --output /dev/null --write-out '%{size_download}' --max-time 60 "$url")
+            echo "$bytes bytes  $url" | tee -a phase-7k-live-headers.txt
+          done
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-7k-live-resource-diagnostics
+          path: phase-7k-live-headers.txt
+          if-no-files-found: error
+          retention-days: 14
