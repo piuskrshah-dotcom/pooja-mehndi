@@ -42,45 +42,56 @@ jobs:
           cat /tmp/pooja-site-server.log
           exit 1
 
-      - name: Run mobile Lighthouse audit
+      - name: Run three independent mobile Lighthouse audits
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
-          npx lighthouse http://127.0.0.1:4173/ \
-            --chrome-path="$CHROME_PATH" \
-            --chrome-flags="--headless --no-sandbox" \
-            --form-factor=mobile \
-            --screenEmulation.mobile=true \
-            --throttling-method=simulate \
-            --only-categories=performance,accessibility,best-practices,seo \
-            --output=json \
-            --output-path=./lighthouse-mobile.json
+          for run in 1 2 3; do
+            echo "Starting Lighthouse run $run"
+            npx lighthouse http://127.0.0.1:4173/ \
+              --chrome-path="$CHROME_PATH" \
+              --chrome-flags="--headless --no-sandbox" \
+              --form-factor=mobile \
+              --screenEmulation.mobile=true \
+              --throttling-method=simulate \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --output=json \
+              --output-path="./lighthouse-mobile-$run.json"
+          done
 
-      - name: Print Lighthouse scores and Core Web Vitals
+      - name: Print individual results and medians
         run: |
           node - <<'NODE'
           const fs = require('fs');
-          const report = JSON.parse(fs.readFileSync('lighthouse-mobile.json', 'utf8'));
-          const score = name => Math.round((report.categories[name]?.score ?? 0) * 100);
-          const metric = name => {
-            const item = report.audits[name];
-            return item ? item.displayValue : 'not available';
-          };
-          console.log('Performance:', score('performance'));
-          console.log('Accessibility:', score('accessibility'));
-          console.log('Best Practices:', score('best-practices'));
-          console.log('SEO:', score('seo'));
-          console.log('FCP:', metric('first-contentful-paint'));
-          console.log('LCP:', metric('largest-contentful-paint'));
-          console.log('TBT:', metric('total-blocking-time'));
-          console.log('CLS:', metric('cumulative-layout-shift'));
-          console.log('Speed Index:', metric('speed-index'));
+          const runs = [1, 2, 3].map(n => JSON.parse(fs.readFileSync(`lighthouse-mobile-${n}.json`, 'utf8')));
+          const score = (r, name) => Math.round((r.categories[name]?.score ?? 0) * 100);
+          const numeric = (r, name) => r.audits[name]?.numericValue ?? NaN;
+          const median = values => values.slice().sort((a,b) => a-b)[Math.floor(values.length/2)];
+          const categories = ['performance','accessibility','best-practices','seo'];
+          const metrics = [
+            ['FCP','first-contentful-paint'],
+            ['LCP','largest-contentful-paint'],
+            ['TBT','total-blocking-time'],
+            ['CLS','cumulative-layout-shift'],
+            ['Speed Index','speed-index']
+          ];
+          runs.forEach((r,i) => {
+            console.log(`Run ${i+1}: Performance ${score(r,'performance')}, Accessibility ${score(r,'accessibility')}, Best Practices ${score(r,'best-practices')}, SEO ${score(r,'seo')}`);
+            for (const [label,key] of metrics) console.log(`  ${label}: ${r.audits[key]?.displayValue ?? 'not available'}`);
+          });
+          console.log('--- Median across three runs ---');
+          for (const category of categories) console.log(`${category}: ${median(runs.map(r=>score(r,category)))}`);
+          for (const [label,key] of metrics) {
+            const value=median(runs.map(r=>numeric(r,key)));
+            const unit=key==='cumulative-layout-shift'?'': ' ms';
+            console.log(`${label}: ${Number.isFinite(value)?(key==='cumulative-layout-shift'?value.toFixed(3):Math.round(value)+unit):'not available'}`);
+          }
           NODE
 
-      - name: Upload Lighthouse report
+      - name: Upload all Lighthouse reports
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-mobile-report
-          path: lighthouse-mobile.json
+          name: lighthouse-mobile-three-run-reports
+          path: lighthouse-mobile-*.json
           if-no-files-found: error
           retention-days: 14
