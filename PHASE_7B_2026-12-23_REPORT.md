@@ -52,3 +52,10 @@ Proposed in PR #5, based on PR #4. Not merged or deployed.
 - The image-generation workflow previously listened to both branch pushes and pull-request events. A generated-asset commit from a pull-request run also triggered a push run, causing redundant overlapping image-generation jobs and cancellations.
 - Restricted this workflow to pull-request opened/synchronize/reopened events. The PR run still generates and commits missing variants, and the resulting synchronize event validates the committed assets. This avoids the unnecessary push-triggered duplicate.
 - This workflow change does not alter the production site or asset output.
+
+
+## Responsive markup and validation hardening
+- Explicitly set the new `picture` wrapper to fill the existing `.im` frame, preserving the current crop container and aspect-ratio layout.
+- Extended the static HTML validator to inspect every candidate URL in `srcset` and `imagesrcset`, including generated AVIF/WebP files and the responsive LCP preload. Previously, the validator checked `src` and `href` but did not inspect responsive candidate URLs.
+- Added a regression assertion for the `.im picture` frame sizing rule.
+- This closes a validation gap: broken responsive image candidate paths can now fail CI instead of escaping static checks.
