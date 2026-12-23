@@ -634,16 +634,23 @@ function renderBooking(focus = false) {
     question.options.forEach(option => makeBtn('opt', option, () => answer(option)));
   } else {
     const input = document.createElement('input');
-    input.type = question.type === 'date' ? 'date' : 'text';
+    input.type = question.type === 'date' ? 'date' : (question.k === 'phone' ? 'tel' : 'text');
     input.placeholder = question.placeholder || '';
     input.setAttribute('aria-label', question.q);
+    input.required = true;
+    input.autocomplete = question.k === 'phone' ? 'tel' : (question.k === 'name' ? 'name' : 'off');
+    input.maxLength = question.k === 'name' ? 80 : (question.k === 'location' ? 120 : 16);
+    if (question.k === 'phone') {
+      input.inputMode = 'tel';
+      input.maxLength = 16;
+      input.autocapitalize = 'off';
+    }
     if (question.type === 'date') input.min = localISO();
-    if (question.k === 'phone') { input.inputMode = 'tel'; input.autocomplete = 'tel'; }
-    if (question.k === 'name') input.autocomplete = 'name';
 
     const error = document.createElement('div');
     error.id = 'er';
     error.setAttribute('role', 'alert');
+    input.setAttribute('aria-describedby', error.id);
 
     const submit = () => {
       const value = input.value.trim();
