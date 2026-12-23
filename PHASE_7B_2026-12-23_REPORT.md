@@ -46,3 +46,9 @@ Proposed in PR #5, based on PR #4. Not merged or deployed.
 - The rotating hero image no longer inherits high fetch priority; only the initial identified LCP image does. This avoids repeatedly elevating subsequent decorative hero swaps above other resources.
 - Added an immediate-completion path for cached image loads so the transition does not remain faded when the browser has already completed the new image.
 - This is a source-level regression fix; browser-level animation and visual verification remains required after deployment.
+
+
+## CI workflow refinement
+- The image-generation workflow previously listened to both branch pushes and pull-request events. A generated-asset commit from a pull-request run also triggered a push run, causing redundant overlapping image-generation jobs and cancellations.
+- Restricted this workflow to pull-request opened/synchronize/reopened events. The PR run still generates and commits missing variants, and the resulting synchronize event validates the committed assets. This avoids the unnecessary push-triggered duplicate.
+- This workflow change does not alter the production site or asset output.
