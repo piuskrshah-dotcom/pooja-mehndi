@@ -221,7 +221,7 @@ const P = {
           <p>Based in Sivasagar, Assam.</p>
           <p>Home visits are the usual arrangement.</p>
           <p>Bookings across Assam are subject to availability and advance arrangements.</p>
-          <p>Studio visits are limited and need prior discussion.</p>
+          <p>Studio appointments are rare and available only by prior arrangement.</p>
         </div>
       </div>
     </section>`
@@ -384,7 +384,7 @@ function initSv() {
 
 const WY = [
   ['A personal artist','Personal service','Pooja personally handles your enquiry and mehndi appointment.','<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'],
-  ['Home visits','At your home','Home visits are the usual arrangement. Studio visits are limited and need prior discussion.','<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+  ['Home visits','At your home','Home visits are the usual arrangement. Studio appointments are rare and available only by prior arrangement.','<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
   ['Personal confirmation','Confirmed personally','Pooja personally reviews and confirms every request on WhatsApp.','<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
   ['No advance initially','No advance','Nothing is paid to send an enquiry.','<circle cx="12" cy="12" r="9"/><path d="M8.5 7.5h7M8.5 11h7M8.5 7.5h1.8a3.2 3.2 0 0 1 0 6.4H8.5l5.2 4"/>']
 ];
