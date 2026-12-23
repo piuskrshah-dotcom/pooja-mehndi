@@ -47,6 +47,13 @@ class SiteParser(HTMLParser):
             self.links.append(a["href"])
         if tag in ("img", "source", "script") and a.get("src"):
             self.links.append(a["src"])
+        # Validate every candidate in responsive srcset/imagesrcset attributes.
+        for attribute in ("srcset", "imagesrcset"):
+            if a.get(attribute):
+                for candidate in a[attribute].split(","):
+                    candidate_url = candidate.strip().split()
+                    if candidate_url:
+                        self.links.append(candidate_url[0])
         if tag == "img" and "alt" not in a:
             fail(self.path, "img element is missing alt attribute")
         if tag == "script" and a.get("type", "").lower() == "application/ld+json":
@@ -144,17 +151,32 @@ def check_home_performance_hints():
         html,
         flags=re.I,
     )
-    if image_preloads != ["p03.jpg"]:
-        ERRORS.append(f"index.html: expected only the identified LCP image p03.jpg to be preloaded, found {image_preloads}")
+    if image_preloads != ["assets/optimized/p03-640.avif"]:
+        ERRORS.append(f"index.html: expected only the responsive AVIF variant of the identified LCP image to be preloaded, found {image_preloads}")
     font_links = re.findall(r'<link\b[^>]*fonts\.googleapis\.com/css2[^>]*>', html, flags=re.I)
     font_preload = any('rel="preload"' in tag and 'as="style"' in tag for tag in font_links)
     font_async = any('rel="stylesheet"' in tag and 'media="print"' in tag and 'onload=' in tag for tag in font_links)
     if not (font_preload and font_async):
         ERRORS.append("index.html: Google Fonts stylesheet should be preloaded and applied asynchronously")
+    if ".im picture{display:block;width:100%;height:100%}" not in (ROOT / "style.css").read_text(encoding="utf-8"):
+        ERRORS.append("style.css: responsive picture elements must fill the existing .im image frame")
     if "<noscript><link" not in html or "fonts.googleapis.com/css2" not in html.split("<noscript>", 1)[-1].split("</noscript>", 1)[0]:
         ERRORS.append("index.html: Google Fonts noscript fallback is missing")
     if not re.search(r'<script\s+src=["\']app\.js["\']\s+defer(?:\s|>)', html, flags=re.I):
         ERRORS.append("index.html: app.js should use defer")
+
+def check_responsive_hero_rotation():
+    app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+    match = re.search(r"function swapHero\(element\) \{([\s\S]*?)\n\}", app_js, flags=re.S)
+    if not match:
+        ERRORS.append("app.js: swapHero function not found")
+        return
+    body = match.group(1)
+    if "imageFrame.innerHTML = pic(w, true, false)" not in body:
+        ERRORS.append("app.js: hero rotation must replace the complete responsive picture through pic()")
+    if re.search(r"\bimg\.src\s*=\s*w\.s", body):
+        ERRORS.append("app.js: hero rotation must not update only the JPEG fallback source")
+
 
 def check_image_dimensions():
     app_js = ROOT / "app.js"
@@ -186,6 +208,7 @@ if not HTML_FILES:
     ERRORS.append("No HTML files found")
 
 check_home_performance_hints()
+check_responsive_hero_rotation()
 check_image_dimensions()
 
 sitemap = ROOT / "sitemap.xml"
