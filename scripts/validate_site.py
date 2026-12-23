@@ -156,6 +156,19 @@ def check_home_performance_hints():
     if not re.search(r'<script\s+src=["\']app\.js["\']\s+defer(?:\s|>)', html, flags=re.I):
         ERRORS.append("index.html: app.js should use defer")
 
+def check_responsive_hero_rotation():
+    app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+    match = re.search(r"function swapHero\\(element\\) \\{(.*?)\\n\\}", app_js, flags=re.S)
+    if not match:
+        ERRORS.append("app.js: swapHero function not found")
+        return
+    body = match.group(1)
+    if "imageFrame.innerHTML = pic(w, true, false)" not in body:
+        ERRORS.append("app.js: hero rotation must replace the complete responsive picture through pic()")
+    if re.search(r"\\bimg\\.src\\s*=\\s*w\\.s", body):
+        ERRORS.append("app.js: hero rotation must not update only the JPEG fallback source")
+
+
 def check_image_dimensions():
     app_js = ROOT / "app.js"
     match = re.search(r"const IMG_DIMENSIONS = (\[[^\n]+\]);", app_js.read_text(encoding="utf-8"))
@@ -186,6 +199,7 @@ if not HTML_FILES:
     ERRORS.append("No HTML files found")
 
 check_home_performance_hints()
+check_responsive_hero_rotation()
 check_image_dimensions()
 
 sitemap = ROOT / "sitemap.xml"
