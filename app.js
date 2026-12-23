@@ -514,8 +514,18 @@ function swapHero(element) {
     if (!document.contains(element)) return;
     let done = false;
     const finish = () => { if (!done) { done = true; element.classList.remove('sw'); } };
-    const img = element.querySelector('img');
-    if (img) { img.onload = finish; img.onerror = finish; img.src = w.s; img.alt = w.t; }
+    const imageFrame = element.querySelector('.im');
+    if (imageFrame) {
+      imageFrame.innerHTML = pic(w, true, false);
+      const img = imageFrame.querySelector('img');
+      if (img) {
+        img.onload = finish;
+        img.onerror = finish;
+        if (img.complete) finish();
+      } else {
+        finish();
+      }
+    }
     const caption = element.querySelector('.cp');
     if (caption) caption.textContent = w.t;
     element.dataset.id = w.id;
