@@ -414,7 +414,7 @@ function initWy() {
     current = index;
 
     buttons.forEach((button,i) => {
-      button.setAttribute('aria-pressed', String(i === index));
+      button.setAttribute('aria-selected', String(i === index));
       button.tabIndex = i === index ? 0 : -1;
     });
 
