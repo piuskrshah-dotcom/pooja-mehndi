@@ -69,3 +69,34 @@ The audit workflow itself is read-only. Production code changes were deployed th
 
 ## Conclusion
 The optimisation changes are merged and the GitHub Pages deployment job succeeded. The pre-change baseline was mobile Performance 99 and desktop Performance 68. Post-deployment performance must be measured separately before claiming the new scores.
+
+
+## Phase 7I — post-deployment live audit
+
+Date: 2026-12-23
+
+A fresh three-run mobile and three-run desktop Lighthouse audit was run against the live domain after the Phase 7A–7H deployment. All six runs completed and the raw reports were uploaded as artifact `live-production-lighthouse-reports` (artifact ID `17678605536`).
+
+| Metric | Mobile median | Desktop median |
+|---|---:|---:|
+| Performance | 99 | 93 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| FCP | 944 ms | 968 ms |
+| LCP | 1,576 ms | 1,546 ms |
+| TBT | 106 ms | 67 ms |
+| CLS | 0.000 | 0.000 |
+| Speed Index | 1,008 ms | 1,078 ms |
+
+Run-to-run Performance scores: mobile 99, 100, 99; desktop 96, 91, 93. These are controlled GitHub Actions Lighthouse lab results and are not directly interchangeable with a PageSpeed Insights run on a different device/network/time. The user's separate PageSpeed Insights screenshot showed mobile Performance 94 and LCP 3.0 seconds; treat that as a separate sample, not a contradiction.
+
+The post-deployment controlled audit shows a substantial improvement over the pre-deployment production baseline (mobile 99 / desktop 68 Performance; desktop LCP 4,013 ms). Desktop median Performance is now 93 and median LCP 1,546 ms. Mobile median Performance remains 99 with LCP 1,576 ms. Accessibility, Best Practices, SEO and CLS remain excellent.
+
+The user-provided PageSpeed screenshot highlights additional opportunities: estimated 71 KiB image-delivery savings, estimated 206 KiB cache-lifetime savings, a 616 ms CSS dependency path, and a 670 ms LCP element render delay. The LCP screenshot preview identifies the hero lead paragraph. Forced reflow entries in `app.js` total approximately 43 ms in the sampled trace and are not currently a priority compared with LCP rendering and image sizing. Cache lifetime improvements may be constrained by GitHub Pages response headers; verify actual headers before proposing a hosting migration.
+
+Workflow: https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51369184871
+Artifact: https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51369184871/artifacts/17678605536
+
+## Phase 7I conclusion
+Post-deployment controlled lab results: mobile Performance median 99, desktop median 93. The deployment has materially improved desktop performance. Remaining work should focus on validating the LCP element/render delay and responsive image sizing using the raw reports, then re-test. Do not claim that the user's PSI 94 screenshot and the controlled CI median are identical test conditions.
