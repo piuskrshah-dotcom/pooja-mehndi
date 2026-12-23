@@ -60,8 +60,11 @@ const W = [
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Verified intrinsic dimensions for the original portfolio JPEGs, indexed by portfolio ID.
+const IMG_DIMENSIONS = [[760,1612],[760,1612],[760,1612],[760,1612],[760,1612],[760,1688],[720,720],[720,720],[720,720],[720,960],[720,960],[720,959],[720,959],[720,961],[720,960],[720,960],[720,960]];
+
 const pic = (w, priority = false) =>
-  `<img src="${w.s}" alt="${w.t}" width="800" height="1000" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
+  `<img src="${w.s}" alt="${w.t}" width="${IMG_DIMENSIONS[w.id][0]}" height="${IMG_DIMENSIONS[w.id][1]}" loading="${priority ? 'eager' : 'lazy'}"${priority ? ' fetchpriority="high"' : ''} decoding="async">`;
 
 const rotations = [-2, 1.5, -1, 2];
 
