@@ -1,0 +1,74 @@
+name: Lighthouse desktop performance audit
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-desktop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse-desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Install Lighthouse
+        run: npm install --no-save lighthouse
+      - name: Serve the static website
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pooja-site-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/pooja-site-server.log
+          exit 1
+      - name: Run three independent desktop Lighthouse audits
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          for run in 1 2 3; do
+            npx lighthouse http://127.0.0.1:4173/ \
+              --chrome-path="$CHROME_PATH" \
+              --chrome-flags="--headless --no-sandbox" \
+              --form-factor=desktop \
+              --screenEmulation.mobile=false \
+              --throttling-method=simulate \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --output=json \
+              --output-path="./lighthouse-desktop-$run.json"
+          done
+      - name: Print individual results and medians
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const runs = [1,2,3].map(n => JSON.parse(fs.readFileSync(`lighthouse-desktop-${n}.json`,'utf8')));
+          const score = (r,n) => Math.round((r.categories[n]?.score ?? 0)*100);
+          const value = (r,n) => r.audits[n]?.numericValue ?? NaN;
+          const median = a => a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
+          const cats=['performance','accessibility','best-practices','seo'];
+          const metrics=[['FCP','first-contentful-paint'],['LCP','largest-contentful-paint'],['TBT','total-blocking-time'],['CLS','cumulative-layout-shift'],['Speed Index','speed-index']];
+          runs.forEach((r,i)=>{ console.log(`Run ${i+1}: Performance ${score(r,'performance')}, Accessibility ${score(r,'accessibility')}, Best Practices ${score(r,'best-practices')}, SEO ${score(r,'seo')}`); for(const [label,key] of metrics) console.log(`  ${label}: ${r.audits[key]?.displayValue ?? 'not available'}`); });
+          console.log('--- Median across three runs ---');
+          for(const c of cats) console.log(`${c}: ${median(runs.map(r=>score(r,c))) }`);
+          for(const [label,key] of metrics){ const v=median(runs.map(r=>value(r,key))); console.log(`${label}: ${Number.isFinite(v)?(key==='cumulative-layout-shift'?v.toFixed(3):Math.round(v)+' ms'):'not available'}`); }
+          NODE
+      - name: Upload desktop Lighthouse reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-desktop-three-run-reports
+          path: lighthouse-desktop-*.json
+          if-no-files-found: error
+          retention-days: 14
