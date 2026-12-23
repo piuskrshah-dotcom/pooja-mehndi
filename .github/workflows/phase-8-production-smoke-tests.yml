@@ -1,0 +1,58 @@
+name: Phase 8 production smoke tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  live-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public production pages and key assets
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlparse
+
+          BASE = "https://poojamehndi.co.in/"
+          paths = ["/", "/bridal-mehndi-sivasagar/", "/mehndi-artist-assam/", "/robots.txt", "/sitemap.xml", "/style.css", "/app.js", "/p01.jpg", "/p17.jpg", "/assets/optimized/p01-480.avif", "/assets/optimized/p03-640.avif", "/assets/optimized/p17-480.avif"]
+          def fetch(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"PoojaMehndi-ProductionSmokeTest/1.0"})
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  return response.status,response.headers,response.read()
+          failures=[]
+          for path in paths:
+              try:
+                  status,headers,body=fetch(urljoin(BASE,path.lstrip("/") if path!="/" else ""))
+                  print(f"PASS {status} {path} bytes={len(body)} content-type={headers.get('Content-Type')}")
+                  if status!=200: failures.append(f"{path}: HTTP {status}")
+              except Exception as e:
+                  print(f"FAIL {path}: {e}"); failures.append(f"{path}: {e}")
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.urls=[]
+              def handle_starttag(self,tag,attrs):
+                  attrs=dict(attrs)
+                  for key in ("href","src"):
+                      if attrs.get(key): self.urls.append(attrs[key])
+          try:
+              _,_,body=fetch(BASE); parser=Links(); parser.feed(body.decode("utf-8","replace"))
+              local=sorted(set(u for u in parser.urls if not u.startswith(("#","mailto:","tel:","javascript:","data:")) and urlparse(urljoin(BASE,u)).netloc==urlparse(BASE).netloc))
+              for u in local:
+                  try:
+                      req=urllib.request.Request(urljoin(BASE,u),method="HEAD",headers={"User-Agent":"PoojaMehndi-ProductionSmokeTest/1.0"})
+                      with urllib.request.urlopen(req,timeout=20) as response:
+                          print(f"LINK {response.status} {u}")
+                          if response.status>=400: failures.append(f"{u}: HTTP {response.status}")
+                  except Exception as e:
+                      print(f"LINK FAIL {u}: {e}"); failures.append(f"{u}: {e}")
+          except Exception as e: failures.append(f"homepage link scan failed: {e}")
+          if failures:
+              print("\nFAILURES:")
+              for failure in failures: print("-",failure)
+              raise SystemExit(1)
+          print("\nAll production smoke checks passed.")
+          PY
