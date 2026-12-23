@@ -63,8 +63,20 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Verified intrinsic dimensions for the original portfolio JPEGs, indexed by portfolio ID.
 const IMG_DIMENSIONS = [[760,1612],[760,1612],[760,1612],[760,1612],[760,1612],[760,1688],[720,720],[720,720],[720,720],[720,960],[720,960],[720,959],[720,959],[720,961],[720,960],[720,960],[720,960]];
 
-const pic = (w, eager = false, highPriority = false) =>
-  `<img src="${w.s}" alt="${w.t}" width="${IMG_DIMENSIONS[w.id][0]}" height="${IMG_DIMENSIONS[w.id][1]}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">`;
+const responsiveSet = (w, format) => {
+  const width = IMG_DIMENSIONS[w.id][0];
+  const widths = [...new Set([320, 480, 640, 760].filter(size => size < width).concat(width))].sort((a, b) => a - b);
+  return widths.map(size => `assets/optimized/p${String(w.id + 1).padStart(2, '0')}-${size}.${format} ${size}w`).join(', ');
+};
+
+const pic = (w, eager = false, highPriority = false) => {
+  const [width, height] = IMG_DIMENSIONS[w.id];
+  return `<picture>
+    <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="(max-width: 760px) 80vw, 600px">
+    <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="(max-width: 760px) 80vw, 600px">
+    <img src="${w.s}" alt="${w.t}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">
+  </picture>`;
+};
 
 const rotations = [-2, 1.5, -1, 2];
 
