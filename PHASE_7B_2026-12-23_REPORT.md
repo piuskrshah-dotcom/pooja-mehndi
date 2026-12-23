@@ -38,3 +38,11 @@ Reduce portfolio image transfer sizes on mobile using responsive AVIF and WebP a
 
 ## Status
 Proposed in PR #5, based on PR #4. Not merged or deployed.
+
+
+## Additional regression fix — hero image rotation
+- Review found that the homepage hero rotation changed only the nested JPEG `img.src`, leaving the enclosing AVIF/WebP `source` candidates pointed at the previous photograph.
+- Updated hero rotation to replace the complete `picture` markup through the shared responsive renderer, so AVIF, WebP and JPEG fallback all change together.
+- The rotating hero image no longer inherits high fetch priority; only the initial identified LCP image does. This avoids repeatedly elevating subsequent decorative hero swaps above other resources.
+- Added an immediate-completion path for cached image loads so the transition does not remain faded when the browser has already completed the new image.
+- This is a source-level regression fix; browser-level animation and visual verification remains required after deployment.
