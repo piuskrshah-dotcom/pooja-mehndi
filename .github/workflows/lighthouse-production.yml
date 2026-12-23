@@ -35,7 +35,7 @@ jobs:
               if [ "$device" = "mobile" ]; then
                 npx lighthouse https://poojamehndi.co.in/ --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=mobile --screenEmulation.mobile=true --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-$device-$run.json"
               else
-                npx lighthouse https://poojamehndi.co.in/ --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=desktop --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-$device-$run.json"
+                npx lighthouse https://poojamehndi.co.in/ --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=desktop --screenEmulation.mobile=false --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-$device-$run.json"
               fi
             done
           done
