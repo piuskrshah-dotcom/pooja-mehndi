@@ -57,3 +57,33 @@ Findings:
 ## Release decision
 
 No production code change is recommended from this evidence. Current technical SEO structure is sound for the observed scale. This branch contains documentation only. Any future metadata/content edits should be based on more query data or a specific factual correction, followed by validation and user approval before deployment.
+
+## Lighthouse validation (PR #15 workflow)
+
+The workflow ran three independent audits against the live production URL on 23 Dec 2026, separate from the PR-preview mobile audits.
+
+### Live production — mobile (three-run median)
+- Performance: 99 (runs: 92, 99, 99)
+- Accessibility: 100 (100, 100, 100)
+- Best Practices: 100 (100, 100, 100)
+- SEO: 100 (100, 100, 100)
+- FCP: 912 ms; LCP: 1,542 ms; TBT: 109 ms; CLS: 0.000; Speed Index: 946 ms.
+
+### Live production — desktop (three-run median)
+- Performance: 80 (runs: 80, 79, 92)
+- Accessibility: 100 (100, 100, 100)
+- Best Practices: 100 (100, 100, 100)
+- SEO: 100 (100, 100, 100)
+- FCP: 915 ms; LCP: 3,290 ms; TBT: 83 ms; CLS: 0.000; Speed Index: 1,093 ms.
+
+### PR preview — mobile (three-run median)
+- Performance: 100; Accessibility: 100; Best Practices: 100; SEO: 100.
+- FCP: 1,127 ms; LCP: 1,127 ms; TBT: 38 ms; CLS: 0.000; Speed Index: 1,127 ms.
+- This preview audit is not a substitute for the live-production result above.
+
+The desktop production performance median is materially lower and variable. Do not claim a universal Lighthouse 100. Preserve the live results as the baseline for a targeted desktop investigation; do not change production code on the basis of a single run or a preview score.
+
+Workflow runs:
+- [Live production Lighthouse](https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51394545969)
+- [PR preview mobile Lighthouse](https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51394546046)
+- [Static validation](https://github.com/piuskrshah-dotcom/pooja-mehndi/actions/runs/51394546032)
