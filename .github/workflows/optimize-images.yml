@@ -4,22 +4,25 @@ on:
   push:
     branches:
       - 'phase-7b-*'
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
 
 concurrency:
-  group: responsive-images-${{ github.ref }}
+  group: responsive-images-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
   generate:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Check out optimisation branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -29,7 +32,12 @@ jobs:
         run: npm install --no-save sharp
       - name: Generate responsive WebP and AVIF variants
         run: node scripts/optimize_images.mjs
+      - name: Validate site and generated assets
+        run: |
+          python scripts/validate_site.py
+          node --check app.js
       - name: Commit generated image variants
+        if: github.event_name == 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -39,4 +47,4 @@ jobs:
             exit 0
           fi
           git commit -m "Generate responsive WebP and AVIF portfolio images"
-          git push origin "HEAD:${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.head_ref }}"
