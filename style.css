@@ -14,10 +14,10 @@ a{color:inherit}.w{max-width:1100px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{font:italic 500 23px Fraunces,Georgia,serif;text-decoration:none;white-space:nowrap}
-nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;align-items:center}
-nav a.l{display:block;padding:10px 14px;font-size:15px;text-decoration:none;color:var(--mu)}nav a.l[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--tc)}
+header nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;align-items:center}
+header nav a.l{display:block;padding:10px 14px;font-size:15px;text-decoration:none;color:var(--mu)}header nav a.l[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--tc)}
 #mn{display:none;background:none;border:1px solid var(--ln);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:20px}.mb{display:none;min-height:40px;padding:0 18px}
-@media(max-width:780px){#mn{display:block}.mb{display:inline-flex}.bar .r{display:flex;gap:10px;align-items:center}nav{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--ln);display:none}nav.open{display:block}nav ul{flex-direction:column;align-items:stretch;padding:8px 20px 18px}nav li:last-child{display:none}}
+@media(max-width:780px){#mn{display:block}.mb{display:inline-flex}.bar .r{display:flex;gap:10px;align-items:center}header nav{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--ln);display:none}header nav.open{display:block}header nav ul{flex-direction:column;align-items:stretch;padding:8px 20px 18px}header nav li:last-child{display:none}}
 .sec{padding:clamp(34px,6vw,60px) 0}.sec+.sec{padding-top:0}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,60px);align-items:center;padding:clamp(24px,5vw,56px) 0 8px}
 .hero h1{font-size:clamp(42px,6.6vw,80px);line-height:1;margin:14px 0 16px}.hero h1 em{color:var(--tc)}
@@ -135,10 +135,10 @@ body{background-image:radial-gradient(820px 520px at 92% -6%,var(--glow),transpa
 /* header + navigation */
 header{-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);transition:box-shadow .3s}
 header.sm{box-shadow:0 12px 30px -22px var(--sh)}
-nav a.l{border-radius:99px;transition:background .25s,color .25s}
-nav a.l:hover{background:color-mix(in srgb,var(--tc) 10%,transparent);color:var(--ink)}
-nav a.l[aria-current=page]{box-shadow:none;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--ink)}
-@media(max-width:780px){nav{box-shadow:0 26px 40px -26px var(--sh);border-radius:0 0 var(--r2) var(--r2)}nav a.l{padding:13px 14px}}
+header nav a.l{border-radius:99px;transition:background .25s,color .25s}
+header nav a.l:hover{background:color-mix(in srgb,var(--tc) 10%,transparent);color:var(--ink)}
+header nav a.l[aria-current=page]{box-shadow:none;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--ink)}
+@media(max-width:780px){header nav{box-shadow:0 26px 40px -26px var(--sh);border-radius:0 0 var(--r2) var(--r2)}header nav a.l{padding:13px 14px}}
 
 /* buttons */
 .btn{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 78%,var(--tc)));border-color:transparent;box-shadow:0 10px 24px -12px var(--sh);transition:transform .3s,box-shadow .3s,border-color .3s,background .3s}
@@ -172,7 +172,7 @@ nav a.l[aria-current=page]{box-shadow:none;background:color-mix(in srgb,var(--tc
 .chip[aria-pressed=true],.wyb[aria-selected=true]{background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 75%,var(--tc)));box-shadow:0 8px 18px -10px var(--sh)}
 .band{background:radial-gradient(520px 260px at 15% 0%,rgba(224,138,99,.32),transparent 70%),linear-gradient(160deg,#4a2511,#27130a);color:#F3EADB;border-radius:var(--r3);border:1px solid rgba(243,234,219,.12)}
 .band .btn{background:#F3EADB;color:#2d1409}.band .btn::after{display:none}
-.seo-links{text-align:center}.seo-links .lead{margin-inline:auto}.seo-links a{color:var(--tc);text-underline-offset:3px}
+.seo-links{text-align:center}.seo-links .lead{margin-inline:auto}.seo-links a:not(.btn){color:var(--tc);text-underline-offset:3px}
 
 /* booking chat */
 .chat::before{content:'Enquiry · Pooja Mehndi Artistry';display:block;padding:13px 18px;font:600 12px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--sg) 14%,var(--pp))}
@@ -211,3 +211,19 @@ footer .wm{color:#e08a63;opacity:.1}.w4{width:420px;right:-90px;top:-80px}
 @media(max-width:520px){.ft-top{grid-template-columns:1fr;gap:26px;padding-top:42px}.ft-bottom{flex-direction:column;align-items:flex-start}}
 .ft-col a.btn{display:inline-flex;padding:0 24px;border-bottom:0}
 footer{z-index:6}
+
+/* local SEO components */
+.loc-chips{list-style:none;padding:0;margin:18px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:780px}
+.loc-chips a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:color-mix(in srgb,var(--pp) 78%,transparent);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none;transition:border-color .2s,color .2s,transform .2s}
+.loc-chips a:hover{border-color:var(--tc);color:var(--tc);transform:translateY(-1px)}
+.seo-bc{font-size:13px;color:var(--mu);margin:0 0 12px}
+.seo-bc ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seo-bc li+li::before{content:'/';margin-right:6px;opacity:.6}
+.seo-bc a{text-decoration:none;border-bottom:1px solid transparent}.seo-bc a:hover{color:var(--tc);border-color:var(--tc)}
+.seo-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.seo-regions .card h3{margin-top:0}
+.seo-regions .card p{margin-top:8px}
+.seo-regions .loc-chips{justify-content:flex-start;margin:12px 0 0;max-width:none}
+.seo-cta .btn{background:#F3EADB;color:#2d1409;border-color:transparent}.seo-cta .btn::after{display:none}
+@media(max-width:680px){.seo-regions{grid-template-columns:1fr}}
+

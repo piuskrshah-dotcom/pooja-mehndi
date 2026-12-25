@@ -207,9 +207,44 @@ def check_image_dimensions():
 if not HTML_FILES:
     ERRORS.append("No HTML files found")
 
+def check_inline_style_escapes_and_anchors():
+    ids_by_file = {}
+    links_by_file = {}
+    for path in HTML_FILES:
+        text = path.read_text(encoding="utf-8")
+        for style_block in re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", text, flags=re.I):
+            if "\\n" in style_block:
+                fail(path, "inline <style> contains literal \\n escape sequence")
+        parser = SiteParser(path)
+        parser.feed(text)
+        parser.close()
+        ids_by_file[path.resolve()] = parser.ids
+        links_by_file[path.resolve()] = parser.links
+    # Also check JS-rendered deep links pointing to local HTML pages with fragments.
+    app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+    js_links = re.findall(r'href="(/[^"#]+#[^"]+)"', app_js)
+    links_by_file[(ROOT / "app.js").resolve()] = js_links
+    home_path = (ROOT / "index.html").resolve()
+    spa_routes = {"home", "work", "services", "book", "about"}
+    for source, links in links_by_file.items():
+        for raw in links:
+            parsed = urlparse(raw)
+            if parsed.scheme or parsed.netloc or not parsed.path or not parsed.fragment:
+                continue
+            path_text = unquote(parsed.path)
+            target = (ROOT / path_text.lstrip("/")) if path_text.startswith("/") else (source.parent / path_text)
+            target = target.resolve()
+            if target.is_dir():
+                target = (target / "index.html").resolve()
+            if target == home_path and parsed.fragment in spa_routes:
+                continue
+            if target in ids_by_file and parsed.fragment not in ids_by_file[target]:
+                ERRORS.append(f"{source.relative_to(ROOT)}: broken fragment link {raw} (#{parsed.fragment} missing in {target.relative_to(ROOT)})")
+
 check_home_performance_hints()
 check_responsive_hero_rotation()
 check_image_dimensions()
+check_inline_style_escapes_and_anchors()
 
 sitemap = ROOT / "sitemap.xml"
 robots = ROOT / "robots.txt"
@@ -217,9 +252,14 @@ if not sitemap.exists():
     ERRORS.append("sitemap.xml is missing")
 else:
     text = sitemap.read_text(encoding="utf-8")
+    url_blocks = re.findall(r"<url\b[^>]*>([\s\S]*?)</url>", text, flags=re.I)
     locations = re.findall(r"<loc>\s*(.*?)\s*</loc>", text, flags=re.I | re.S)
     if not locations:
         ERRORS.append("sitemap.xml contains no loc entries")
+    for block in url_blocks:
+        loc_match = re.search(r"<loc>\s*(.*?)\s*</loc>", block, flags=re.I | re.S)
+        if loc_match and not re.search(r"<lastmod>\s*\d{4}-\d{2}-\d{2}\s*</lastmod>", block, flags=re.I):
+            WARNINGS.append(f"sitemap.xml missing <lastmod> for {loc_match.group(1).strip()}")
     for loc in locations:
         parsed = urlparse(loc)
         if parsed.scheme not in ("http", "https"):

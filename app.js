@@ -172,9 +172,27 @@ const P = {
       <div id="wy"></div>
     </section>
 
-    <section class="sec seo-links">
-      <div class="eb">Explore services · Sivasagar &amp; Assam</div>
-      <p class="lead">Explore <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a> and <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.</p>
+    <section class="sec seo-links" aria-labelledby="service-areas-heading">
+      <div class="eb">Service areas · Across Assam</div>
+      <h2 id="service-areas-heading" style="margin:8px 0 12px">Home-visit mehndi across Assam</h2>
+      <p class="lead">Based in Sivasagar, Pooja primarily visits clients at home and travels for bridal and event bookings across Assam — from Tinsukia and Dibrugarh through Jorhat to Guwahati — subject to availability and advance arrangements. Studio appointments are rare and by prior arrangement only.</p>
+      <ul class="loc-chips" aria-label="Regular booking locations across Assam">
+        <li><a href="/bridal-mehndi-sivasagar/">Sivasagar</a></li>
+        <li><a href="/mehndi-artist-assam/#guwahati-sonapur-mehndi">Guwahati</a></li>
+        <li><a href="/mehndi-artist-assam/#dibrugarh-bridal-mehndi">Dibrugarh</a></li>
+        <li><a href="/mehndi-artist-assam/#jorhat-bridal-mehndi">Jorhat</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Moran</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Sonari</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Nazira</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Namti</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Amguri</a></li>
+        <li><a href="/mehndi-artist-assam/#jorhat-teok-mehndi">Teok</a></li>
+        <li><a href="/mehndi-artist-assam/#guwahati-sonapur-mehndi">Sonapur</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Demow</a></li>
+        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Tinsukia</a></li>
+        <li><a href="/mehndi-artist-assam/#jorhat-teok-mehndi">Sarupathar</a></li>
+      </ul>
+      <p class="lead" style="margin-top:16px">Explore <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a> and <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.</p>
     </section>
 
     <section class="sec">
@@ -183,7 +201,7 @@ const P = {
           <div class="eb">Instagram</div>
           <h2 style="margin:8px 0 12px">@${IG}</h2>
           <p class="lead" style="margin:0 0 20px">See Pooja’s latest designs and recent work.</p>
-          <a class="btn" href="https://instagram.com/${IG}" target="_blank" rel="noopener">View Instagram</a>
+          <a class="btn" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener">View Instagram</a>
         </div>
         <div class="igs">
           ${[1,4,2].map((j,i) => `<button class="pol" data-id="${W[j].id}" style="--r:${rotations[i]}deg;--p:${W[j].p}" aria-label="Open ${W[j].t}"><span class="im" style="aspect-ratio:1">${pic(W[j])}</span></button>`).join('')}
@@ -222,7 +240,7 @@ const P = {
         <div class="card"><h3>What changes the quote</h3><p>Coverage, intricacy, number of sides, design reference, time required, and travel or location.</p></div>
         <div class="card"><h3>Bridal &amp; custom</h3><p>Share your event date, venue, coverage and reference ideas in the enquiry for a personal quote.</p></div>
       </div>
-      <div class="notice" style="margin-top:20px"><b>Pricing status.</b> Approved rates have not been supplied yet, so no amounts are shown.</div>
+      <div class="notice" style="margin-top:20px"><b>Pricing on request.</b> Share your event date, location, coverage and design preferences for a personal quotation.</div>
       <p style="margin-top:24px"><a class="btn" href="#book">Start your enquiry</a></p>
     </section>`,
 
@@ -246,10 +264,10 @@ const P = {
           <div class="eb"><span class="hi">परिचय</span> · About &amp; contact</div>
           <h1 class="pt" style="margin:8px 0 16px">Meet Pooja</h1>
           <p class="lead">Pooja is a mehndi artist based in Sivasagar, Assam, offering bridal, engagement, Arabic, traditional Indian, festival, party and custom mehndi bookings.</p>
-          <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam, from Tinsukia to Guwahati, subject to availability and advance arrangements. Studio appointments are rare and available only by prior arrangement.</p>
+          <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam — including Guwahati, Dibrugarh, Jorhat, Moran, Sonari, Nazira, Namti, Amguri, Teok, Sonapur, Demow, Tinsukia and Sarupathar — subject to availability and advance arrangements. Studio appointments are rare and available only by prior arrangement.</p>
           <div class="ac">
             <a class="btn" href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp Pooja</a>
-            <a class="btn o" href="https://instagram.com/${IG}" target="_blank" rel="noopener">Instagram</a>
+            <a class="btn o" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener">Instagram</a>
           </div>
         </div>
         <div class="card">
@@ -809,7 +827,7 @@ function route() {
   firstRoute = false;
 
   document.title = currentPage === 'home'
-    ? 'Pooja Mehndi Artistry | Mehndi artist in Sivasagar, Assam'
+    ? 'Pooja Mehndi Artistry | Mehndi Artist in Sivasagar, Assam'
     : currentPage[0].toUpperCase() + currentPage.slice(1) + ' · Pooja Mehndi Artistry';
 
   updateBorder();
