@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://poojamehndi.co.in/</loc>
+    <lastmod>2026-12-25</lastmod>
       <image:image>
         <image:loc>https://poojamehndi.co.in/p01.jpg</image:loc>
         <image:title>Bridal mehndi design covering both arms with dense traditional patterns by Pooja Mehndi Artistry.</image:title>
@@ -93,5 +94,6 @@
   </url>
   <url>
     <loc>https://poojamehndi.co.in/mehndi-artist-assam/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>
