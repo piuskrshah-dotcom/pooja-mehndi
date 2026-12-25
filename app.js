@@ -69,12 +69,33 @@ const responsiveSet = (w, format) => {
   return widths.map(size => `assets/optimized/p${String(w.id + 1).padStart(2, '0')}-${size}.${format} ${size}w`).join(', ');
 };
 
+const IMAGE_ALT = [
+  'Bridal mehndi design covering both arms with dense traditional patterns by Pooja Mehndi Artistry.',
+  'Bride and groom portrait mehndi design on the palm by Pooja Mehndi Artistry.',
+  'Bridal mehndi featuring palace architecture and peacock motifs by Pooja Mehndi Artistry.',
+  'Traditional mehndi design featuring lotus flowers and a cow motif by Pooja Mehndi Artistry.',
+  'Traditional Indian mehndi design featuring a Jagannath chariot motif by Pooja Mehndi Artistry.',
+  'Arabic-style mehndi design with jhumka and bird motifs by Pooja Mehndi Artistry.',
+  'Bridal mehndi design extending across the feet and legs by Pooja Mehndi Artistry.',
+  'Personalised couple portrait and initials mehndi design by Pooja Mehndi Artistry.',
+  'Bridal mehndi design with elephant and mandala motifs by Pooja Mehndi Artistry.',
+  'Traditional palm mehndi design with peacock and lotus motifs by Pooja Mehndi Artistry.',
+  'Traditional palm mehndi design with geometric hexagon and swan motifs by Pooja Mehndi Artistry.',
+  'Custom mother and baby themed mehndi design by Pooja Mehndi Artistry.',
+  'Newborn-themed custom palm mehndi design by Pooja Mehndi Artistry.',
+  'Custom baby celebration mehndi design extending across the arms by Pooja Mehndi Artistry.',
+  'Arabic floral mandala palm mehndi design by Pooja Mehndi Artistry.',
+  'Traditional palm mehndi design featuring a peacock feather motif by Pooja Mehndi Artistry.',
+  'Custom kids-themed mehndi design on the feet by Pooja Mehndi Artistry.'
+];
+
 const pic = (w, eager = false, highPriority = false) => {
   const [width, height] = IMG_DIMENSIONS[w.id];
+  const alt = IMAGE_ALT[w.id] || w.t;
   return `<picture>
     <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="(max-width: 600px) 45vw, 320px">
     <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="(max-width: 600px) 45vw, 320px">
-    <img src="${w.s}" alt="${w.t}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">
+    <img src="${w.s}" alt="${alt}" title="${alt}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">
   </picture>`;
 };
 
