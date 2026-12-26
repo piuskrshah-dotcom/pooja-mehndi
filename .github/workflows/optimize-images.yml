@@ -35,6 +35,8 @@ jobs:
           node --check app.js
       - name: Commit generated image variants
         if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -44,6 +46,6 @@ jobs:
             exit 0
           fi
           git commit -m "Generate responsive WebP and AVIF portfolio images"
-          git fetch origin "${{ github.head_ref }}"
-          git rebase "origin/${{ github.head_ref }}"
-          git push origin "HEAD:${{ github.head_ref }}"
+          git fetch origin -- "$HEAD_REF"
+          git rebase "origin/$HEAD_REF"
+          git push origin "HEAD:$HEAD_REF"

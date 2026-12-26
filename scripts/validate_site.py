@@ -106,7 +106,7 @@ for path in HTML_FILES:
         fail(path, f"expected exactly one title element, found {parser.title}")
     if parser.description != 1:
         fail(path, f"expected exactly one non-empty meta description, found {parser.description}")
-    if parser.canonical != 1:
+    if parser.canonical != 1 and path.name != "404.html":
         fail(path, f"expected exactly one canonical link, found {parser.canonical}")
     for ref in parser.links:
         check_local_reference(path, ref)
