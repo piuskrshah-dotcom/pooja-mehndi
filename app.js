@@ -89,12 +89,12 @@ const IMAGE_ALT = [
   'Custom kids-themed mehndi design on the feet by Pooja Mehndi Artistry.'
 ];
 
-const pic = (w, eager = false, highPriority = false) => {
+const pic = (w, eager = false, highPriority = false, sizes = '(max-width: 600px) 45vw, 320px') => {
   const [width, height] = IMG_DIMENSIONS[w.id];
   const alt = IMAGE_ALT[w.id] || w.t;
   return `<picture>
-    <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="(max-width: 600px) 45vw, 320px">
-    <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="(max-width: 600px) 45vw, 320px">
+    <source type="image/avif" srcset="${responsiveSet(w, 'avif')}" sizes="${sizes}">
+    <source type="image/webp" srcset="${responsiveSet(w, 'webp')}" sizes="${sizes}">
     <img src="${w.s}" alt="${alt}" title="${alt}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}"${highPriority ? ' fetchpriority="high"' : ''} decoding="async">
   </picture>`;
 };
@@ -201,7 +201,7 @@ const P = {
           <div class="eb">Instagram</div>
           <h2 style="margin:8px 0 12px">@${IG}</h2>
           <p class="lead" style="margin:0 0 20px">See Pooja’s latest designs and recent work.</p>
-          <a class="btn" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener">View Instagram</a>
+          <a class="btn" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener noreferrer">View Instagram</a>
         </div>
         <div class="igs">
           ${[1,4,2].map((j,i) => `<button class="pol" data-id="${W[j].id}" style="--r:${rotations[i]}deg;--p:${W[j].p}" aria-label="Open ${W[j].t}"><span class="im" style="aspect-ratio:1">${pic(W[j])}</span></button>`).join('')}
@@ -266,8 +266,8 @@ const P = {
           <p class="lead">Pooja is a mehndi artist based in Sivasagar, Assam, offering bridal, engagement, Arabic, traditional Indian, festival, party and custom mehndi bookings.</p>
           <p class="lead">Most appointments are at the client’s home. Pooja personally travels for bookings across Assam — including Guwahati, Dibrugarh, Jorhat, Moran, Sonari, Nazira, Namti, Amguri, Teok, Sonapur, Demow, Tinsukia and Sarupathar — subject to availability and advance arrangements. Studio appointments are rare and available only by prior arrangement.</p>
           <div class="ac">
-            <a class="btn" href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp Pooja</a>
-            <a class="btn o" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener">Instagram</a>
+            <a class="btn" href="https://wa.me/${WA}" target="_blank" rel="noopener noreferrer">WhatsApp Pooja</a>
+            <a class="btn o" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener noreferrer">Instagram</a>
           </div>
         </div>
         <div class="card">
@@ -302,15 +302,29 @@ function openPhoto(id, trigger) {
   viewerClose?.focus();
 }
 
+const preloadedIds = new Set();
+
+function preloadPhoto(w) {
+  if (!w || preloadedIds.has(w.id)) return;
+  preloadedIds.add(w.id);
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'image';
+  link.type = 'image/avif';
+  link.setAttribute('imagesrcset', responsiveSet(w, 'avif'));
+  link.setAttribute('imagesizes', '(max-width: 600px) 86vw, 520px');
+  document.head.appendChild(link);
+}
+
 function showPhoto() {
   const w = viewerList[currentPhoto];
   if (!w || !viewerStage) return;
-  viewerStage.innerHTML = pic(w, true, true);
+  viewerStage.innerHTML = pic(w, true, true, '(max-width: 600px) 86vw, 520px');
   viewerCaption.textContent = `${w.t} · ${currentPhoto + 1} of ${viewerList.length}`;
   const single = viewerList.length < 2;
   if (viewerPrev) viewerPrev.disabled = single;
   if (viewerNext) viewerNext.disabled = single;
-  [-1, 1].forEach(d => { const n = viewerList[(currentPhoto + d + viewerList.length) % viewerList.length]; if (n) new Image().src = n.s; });
+  [-1, 1].forEach(d => preloadPhoto(viewerList[(currentPhoto + d + viewerList.length) % viewerList.length]));
 }
 
 function closeV() {
@@ -514,12 +528,19 @@ function initWy() {
 /* HERO ROTATION — SEPARATE FROM WHY POOJA TIMER */
 
 let heroTimer = null;
+let heroSwapTimer = null;
+let heroFallbackTimer = null;
 let heroPaused = false;
 let heroQueue = [];
+let lastHeroSlot = -1;
 
 function stopHero() {
   clearInterval(heroTimer);
   heroTimer = null;
+  clearTimeout(heroSwapTimer);
+  heroSwapTimer = null;
+  clearTimeout(heroFallbackTimer);
+  heroFallbackTimer = null;
   clearInterval(whyTimer);
   whyTimer = null;
 }
@@ -548,8 +569,11 @@ function swapHero(element) {
   const visibleIds = [...document.querySelectorAll('.stack .pol')].map(item => Number(item.dataset.id));
   const w = W.find(item => item.id === nextHeroId(visibleIds));
   if (!w) return;
+  clearTimeout(heroSwapTimer);
+  clearTimeout(heroFallbackTimer);
   element.classList.add('sw');
-  setTimeout(() => {
+  heroSwapTimer = setTimeout(() => {
+    heroSwapTimer = null;
     if (!document.contains(element)) return;
     let done = false;
     const finish = () => { if (!done) { done = true; element.classList.remove('sw'); } };
@@ -570,13 +594,14 @@ function swapHero(element) {
     element.dataset.id = w.id;
     element.style.setProperty('--p', w.p);
     element.setAttribute('aria-label', 'Open ' + w.t);
-    setTimeout(finish, 1200);
+    heroFallbackTimer = setTimeout(finish, 1200);
   }, reducedMotion ? 0 : 460);
 }
 
 function startHero() {
   clearInterval(heroTimer);
   heroTimer = null;
+  lastHeroSlot = -1;
 
   const stack = app.querySelector('.stack');
   if (!stack || reducedMotion) return;
@@ -590,8 +615,12 @@ function startHero() {
   heroTimer = setInterval(() => {
     if (document.hidden || heroPaused) return;
 
-    const slot = slots[Math.floor(Math.random() * slots.length)];
-    swapHero(slot);
+    let slotIndex = Math.floor(Math.random() * slots.length);
+    if (slots.length > 1 && slotIndex === lastHeroSlot) {
+      slotIndex = (slotIndex + 1 + Math.floor(Math.random() * (slots.length - 1))) % slots.length;
+    }
+    lastHeroSlot = slotIndex;
+    swapHero(slots[slotIndex]);
   }, 3200);
 }
 
@@ -675,7 +704,7 @@ function renderBooking(focus = false) {
     send.textContent = 'Send enquiry on WhatsApp';
     send.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(enquiryMessage());
     send.target = '_blank';
-    send.rel = 'noopener';
+    send.rel = 'noopener noreferrer';
     controls.appendChild(send);
 
     const copy = makeBtn('btn o', 'Copy message', () => {
@@ -828,7 +857,7 @@ function route() {
 
   document.title = currentPage === 'home'
     ? 'Pooja Mehndi Artistry | Mehndi Artist in Sivasagar, Assam'
-    : currentPage[0].toUpperCase() + currentPage.slice(1) + ' · Pooja Mehndi Artistry';
+    : currentPage[0].toUpperCase() + currentPage.slice(1) + ' | Pooja Mehndi Artistry';
 
   updateBorder();
 }
@@ -953,9 +982,13 @@ if (siteFooter) { siteFooter.classList.add('wmh'); siteFooter.insertAdjacentHTML
 
 /* INITIALISE */
 
+let resizeTimer = null;
 window.addEventListener('hashchange', route);
 window.addEventListener('scroll', onScroll, { passive: true });
-window.addEventListener('resize', () => { buildBorder(); onScroll(); });
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { buildBorder(); onScroll(); }, 150);
+});
 
 buildBorder();
 route();
