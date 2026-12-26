@@ -178,21 +178,21 @@ const P = {
       <p class="lead">Based in Sivasagar, Pooja primarily visits clients at home and travels for bridal and event bookings across Assam — from Tinsukia and Dibrugarh through Jorhat to Guwahati — subject to availability and advance arrangements. Studio appointments are rare and by prior arrangement only.</p>
       <ul class="loc-chips" aria-label="Regular booking locations across Assam">
         <li><a href="/bridal-mehndi-sivasagar/">Sivasagar</a></li>
-        <li><a href="/mehndi-artist-assam/#guwahati-sonapur-mehndi">Guwahati</a></li>
-        <li><a href="/mehndi-artist-assam/#dibrugarh-bridal-mehndi">Dibrugarh</a></li>
-        <li><a href="/mehndi-artist-assam/#jorhat-bridal-mehndi">Jorhat</a></li>
+        <li><a href="/bridal-mehndi-guwahati/">Guwahati</a></li>
+        <li><a href="/bridal-mehndi-dibrugarh/">Dibrugarh</a></li>
+        <li><a href="/bridal-mehndi-jorhat/">Jorhat</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Moran</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Sonari</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Nazira</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Namti</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Amguri</a></li>
-        <li><a href="/mehndi-artist-assam/#jorhat-teok-mehndi">Teok</a></li>
-        <li><a href="/mehndi-artist-assam/#guwahati-sonapur-mehndi">Sonapur</a></li>
+        <li><a href="/bridal-mehndi-jorhat/">Teok</a></li>
+        <li><a href="/bridal-mehndi-guwahati/">Sonapur</a></li>
         <li><a href="/mehndi-artist-assam/#upper-assam-towns">Demow</a></li>
-        <li><a href="/mehndi-artist-assam/#upper-assam-towns">Tinsukia</a></li>
-        <li><a href="/mehndi-artist-assam/#jorhat-teok-mehndi">Sarupathar</a></li>
+        <li><a href="/bridal-mehndi-dibrugarh/">Tinsukia</a></li>
+        <li><a href="/bridal-mehndi-jorhat/">Sarupathar</a></li>
       </ul>
-      <p class="lead" style="margin-top:16px">Explore <a href="/bridal-mehndi-sivasagar/">Bridal Mehndi in Sivasagar</a> and <a href="/mehndi-artist-assam/">Mehndi bookings across Assam</a>.</p>
+      <p class="lead" style="margin-top:16px">Explore <a href="/bridal-mehndi-sivasagar/">Sivasagar</a> · <a href="/bridal-mehndi-guwahati/">Guwahati</a> · <a href="/bridal-mehndi-dibrugarh/">Dibrugarh</a> · <a href="/bridal-mehndi-jorhat/">Jorhat</a> · <a href="/mehndi-artist-assam/">All Assam</a>.</p>
     </section>
 
     <section class="sec">

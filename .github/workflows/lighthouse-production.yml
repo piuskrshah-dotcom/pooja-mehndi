@@ -42,6 +42,10 @@ jobs:
               fi
             done
           done
+          for slug in bridal-mehndi-sivasagar mehndi-artist-assam bridal-mehndi-guwahati bridal-mehndi-dibrugarh bridal-mehndi-jorhat; do
+            echo "Production subpage audit: $slug"
+            npx lighthouse "https://poojamehndi.co.in/$slug/" --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --form-factor=mobile --screenEmulation.mobile=true --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="./production-subpage-$slug.json"
+          done
       - name: Print scores and medians
         run: |
           node - <<'NODE'
@@ -60,6 +64,12 @@ jobs:
               const value=median(values);
               console.log(`${label}: ${key==='cumulative-layout-shift'?value.toFixed(3):Math.round(value)+' ms'}`);
             }
+          }
+          console.log('--- SUBPAGES (MOBILE) ---');
+          for (const slug of ['bridal-mehndi-sivasagar','mehndi-artist-assam','bridal-mehndi-guwahati','bridal-mehndi-dibrugarh','bridal-mehndi-jorhat']) {
+            const r=JSON.parse(fs.readFileSync(`production-subpage-${slug}.json`,'utf8'));
+            const s=k=>Math.round((r.categories[k]?.score??0)*100);
+            console.log(`${slug}: perf ${s('performance')} | a11y ${s('accessibility')} | bp ${s('best-practices')} | seo ${s('seo')}`);
           }
           NODE
       - name: Upload production Lighthouse reports
